@@ -1,4 +1,4 @@
-import { SELF } from "cloudflare:test";
+import { exports } from "cloudflare:workers";
 import { SignJWT, importJWK } from "jose";
 import privateJwk from "./fixtures/test-private-jwk.json";
 
@@ -14,7 +14,7 @@ export const api = async <T = any>(user: string | null, method: string, path: st
   const headers: Record<string, string> = {};
   if (user) headers.Authorization = `Bearer ${await tokenFor(user)}`;
   if (body !== undefined && !(body instanceof FormData)) headers["Content-Type"] = "application/json";
-  const res = await SELF.fetch(`https://example.com/api${path}`, { method, headers, body: body === undefined || body instanceof FormData ? (body as FormData | undefined) : JSON.stringify(body) });
+  const res = await exports.default.fetch(`https://example.com/api${path}`, { method, headers, body: body === undefined || body instanceof FormData ? (body as FormData | undefined) : JSON.stringify(body) });
   const text = await res.text();
   return { status: res.status, body: (text ? JSON.parse(text) : undefined) as T };
 };

@@ -1,4 +1,4 @@
-import { SELF } from "cloudflare:test";
+import { exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { api } from "../../helpers";
 
@@ -45,7 +45,7 @@ describe("UploadIconImage", () => {
     const upload = await api(user, "POST", "/icons/upload", formWith("icon.png"));
     expect(upload.status).toBe(200);
 
-    const res = await SELF.fetch(upload.body.iconUrl);
+    const res = await exports.default.fetch(upload.body.iconUrl);
 
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toBe("image/png");
@@ -59,7 +59,7 @@ describe("UploadIconImage", () => {
   });
 
   it("ICONS-UPLOAD-008 (extra): unknown file key returns 404", async () => {
-    const res = await SELF.fetch(`https://example.com/api/icons/files/${crypto.randomUUID()}.png`);
+    const res = await exports.default.fetch(`https://example.com/api/icons/files/${crypto.randomUUID()}.png`);
     expect(res.status).toBe(404);
     await res.arrayBuffer();
   });
