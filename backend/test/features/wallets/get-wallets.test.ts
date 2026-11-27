@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { api, createWallet, systemCategoryId, uniqueUser } from "../../helpers";
+import { api } from "../../helpers";
 
 type WalletDto = { id: string; currency: string; icon?: string };
 
@@ -10,9 +10,9 @@ describe("GetWallets", () => {
   });
 
   it("WALLETS-GET-ALL-002: owned wallets return 200", async () => {
-    const user = uniqueUser();
-    const first = await createWallet(user, { name: `Cash_${crypto.randomUUID()}`, initialBalance: 50, currency: "USD", icon: "💳" });
-    const second = await createWallet(user, { name: `Bank_${crypto.randomUUID()}`, initialBalance: 75, currency: "USD", icon: "🏦" });
+    const user = `auth0|${crypto.randomUUID()}`;
+    const first = (await api(user, "POST", "/wallets", { name: "Cash", initialBalance: 50, currency: "USD", icon: "💳" })).body.id;
+    const second = (await api(user, "POST", "/wallets", { name: "Bank", initialBalance: 75, currency: "USD", icon: "🏦" })).body.id;
 
     const res = await api(user, "GET", "/wallets");
 
@@ -23,10 +23,10 @@ describe("GetWallets", () => {
   });
 
   it("WALLETS-GET-ALL-003: multiple users returns only current user's wallets", async () => {
-    const owner = uniqueUser();
-    const other = uniqueUser();
-    const own = await createWallet(owner, { name: `Own_${crypto.randomUUID()}`, initialBalance: 10, currency: "USD", icon: "💳" });
-    const foreign = await createWallet(other, { name: `Other_${crypto.randomUUID()}`, initialBalance: 20, currency: "USD", icon: "💳" });
+    const owner = `auth0|${crypto.randomUUID()}`;
+    const other = `auth0|${crypto.randomUUID()}`;
+    const own = (await api(owner, "POST", "/wallets", { name: "Own", initialBalance: 10, currency: "USD", icon: "💳" })).body.id;
+    const foreign = (await api(other, "POST", "/wallets", { name: "Other", initialBalance: 20, currency: "USD", icon: "💳" })).body.id;
 
     const res = await api(owner, "GET", "/wallets");
 
@@ -37,13 +37,13 @@ describe("GetWallets", () => {
   });
 
   it("WALLETS-GET-ALL-004: balances returns correct total balance", async () => {
-    const user = uniqueUser();
-    const first = await createWallet(user, { name: `Main_${crypto.randomUUID()}`, initialBalance: 100, currency: "USD", icon: "💳" });
-    const second = await createWallet(user, { name: `Savings_${crypto.randomUUID()}`, initialBalance: 50, currency: "USD", icon: "💳" });
-    const incomeCategoryId = await systemCategoryId(user, "Income");
-    const expenseCategoryId = await systemCategoryId(user, "Expense");
-    await api(user, "POST", "/transactions", { walletId: first, amount: 25, type: "Income", date: "2025-01-10", note: `Txn_${crypto.randomUUID()}`, categoryId: incomeCategoryId });
-    await api(user, "POST", "/transactions", { walletId: second, amount: 10, type: "Expense", date: "2025-01-11", note: `Txn_${crypto.randomUUID()}`, categoryId: expenseCategoryId });
+    const user = `auth0|${crypto.randomUUID()}`;
+    const first = (await api(user, "POST", "/wallets", { name: "Main", initialBalance: 100, currency: "USD", icon: "💳" })).body.id;
+    const second = (await api(user, "POST", "/wallets", { name: "Savings", initialBalance: 50, currency: "USD", icon: "💳" })).body.id;
+    const incomeCategoryId = (await api(user, "POST", "/categories", { name: "Salary", type: "Income" })).body.id;
+    const expenseCategoryId = (await api(user, "POST", "/categories", { name: "Food", type: "Expense" })).body.id;
+    await api(user, "POST", "/transactions", { walletId: first, amount: 25, type: "Income", date: "2025-01-10", note: "Pay", categoryId: incomeCategoryId });
+    await api(user, "POST", "/transactions", { walletId: second, amount: 10, type: "Expense", date: "2025-01-11", note: "Lunch", categoryId: expenseCategoryId });
 
     const res = await api(user, "GET", "/wallets");
 
@@ -52,7 +52,7 @@ describe("GetWallets", () => {
   });
 
   it("WALLETS-GET-ALL-005: no wallets returns empty list", async () => {
-    const res = await api(uniqueUser(), "GET", "/wallets");
+    const res = await api(`auth0|${crypto.randomUUID()}`, "GET", "/wallets");
 
     expect(res.status).toBe(200);
     expect(res.body.wallets).toEqual([]);
@@ -60,8 +60,8 @@ describe("GetWallets", () => {
   });
 
   it("WALLETS-GET-ALL-006: returns wallet currency and icon", async () => {
-    const user = uniqueUser();
-    const id = await createWallet(user, { name: `Wallet_${crypto.randomUUID()}`, initialBalance: 0, currency: "EUR", icon: "✈️" });
+    const user = `auth0|${crypto.randomUUID()}`;
+    const id = (await api(user, "POST", "/wallets", { name: "Main", initialBalance: 0, currency: "EUR", icon: "✈️" })).body.id;
 
     const res = await api(user, "GET", "/wallets");
 
