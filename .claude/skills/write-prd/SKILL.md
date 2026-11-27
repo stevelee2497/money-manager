@@ -5,7 +5,7 @@ description: Convert a finished grill-me session into a PRD spec file at specs/<
 
 Run this at the end of a grill-me session (or when asked for a PRD). Turn the whole conversation into one PRD spec file.
 
-1. Pick a short kebab-case slug from the feature name. Write to `specs/<slug>.md` (create the folder if missing). If the file exists, update it instead of creating a second one.
+1. Pick a short kebab-case slug from the feature name. Write to `specs/prd-NNN-<slug>.md`, where NNN is the next free 3-digit number (create the folder if missing). If the file exists, update it instead of creating a second one.
 2. Use only decisions made in the conversation. Do not invent requirements. List anything unresolved under Open questions.
 3. Record the answer that was agreed, not the back-and-forth. Keep the reasoning for non-obvious decisions in one line.
 4. Follow the repo conventions in `CLAUDE.md` (backend, frontend, testing) when stating scope and constraints.

@@ -90,7 +90,7 @@ describe("TransactionSummary", () => {
     expect(res.body.totalExpense).toBe(0);
   });
 
-  // Extra (not in .NET): the API now takes repeated `walletIds` (docs/api.md, difference #1).
+  // Extra (not in .NET): the API now takes repeated `walletIds` (specs/prd-002-api.md, design decisions).
   it("TXN-SUMMARY-008: multiple wallet ids filter sums only the specified wallets", async () => {
     const user = `auth0|${crypto.randomUUID()}`;
     const walletA = (await api(user, "POST", "/wallets", { name: "Wallet A", initialBalance: 0, currency: "USD", icon: "💳" })).body.id;
@@ -108,7 +108,7 @@ describe("TransactionSummary", () => {
     expect(res.body.netBalance).toBe(60);
   });
 
-  // Extra (not in .NET test suite): docs/api.md says the summary leaves transfers out.
+  // Extra (not in .NET test suite): specs/prd-002-api.md says the summary leaves transfers out.
   it("TXN-SUMMARY-009: transfers are excluded from totals", async () => {
     const user = `auth0|${crypto.randomUUID()}`;
     const walletA = (await api(user, "POST", "/wallets", { name: "Wallet A", initialBalance: 100, currency: "USD", icon: "💳" })).body.id;

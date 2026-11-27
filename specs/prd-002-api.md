@@ -1,13 +1,28 @@
 # Jupiter Wallet API
 
-Base URL: `{API_URL}/api`. Every route needs `Authorization: Bearer <Auth0 access token>` except `GET /api/icons/files/:key`.
+## Problem
+The front end needs a documented, stable contract for wallets, transactions, transfers, categories and icons, served by the Cloudflare Worker and replacing the .NET API.
+
+## Goals
+- One REST API under `{API_URL}/api` covering wallets, transactions, transfers, categories and icons.
+- Every row scoped to the signed-in user.
+
+## Non-goals
+- Anything outside wallets and transactions.
+
+## Users and stories
+- As a signed-in user, I want to manage my wallets, transactions, transfers, categories and icons, so that I can track my money.
+
+## Requirements
+### Functional
+Every route needs `Authorization: Bearer <Auth0 access token>` except `GET /api/icons/files/:key`.
 
 - JSON is camelCase. Null fields are omitted from responses.
 - Dates are `yyyy-MM-dd`. Enums are strings: `Income` / `Expense`, `Wallet` / `Category` / `General`.
 - Incoming strings are trimmed.
 - User identity is the Auth0 `sub` claim. Every row is scoped to it.
 
-## Errors
+#### Errors
 
 ```json
 { "traceId": "…", "code": "VALIDATION ERROR", "message": "One or more validation errors occurred.", "errors": { "name": ["Name is required."] } }
@@ -20,7 +35,7 @@ Base URL: `{API_URL}/api`. Every route needs `Authorization: Bearer <Auth0 acces
 | 403 | `FORBIDDEN` |
 | 404 | `NOT FOUND` |
 
-## Wallets
+#### Wallets
 
 | Method | Route | Body / query | Response |
 |---|---|---|---|
@@ -37,7 +52,7 @@ Base URL: `{API_URL}/api`. Every route needs `Authorization: Bearer <Auth0 acces
 - `name` is at most 100 characters.
 - PATCH keeps the old value for any field that is omitted.
 
-## Transactions
+#### Transactions
 
 | Method | Route | Body / query | Response |
 |---|---|---|---|
@@ -55,7 +70,7 @@ Base URL: `{API_URL}/api`. Every route needs `Authorization: Bearer <Auth0 acces
 - Transfer legs can't be edited or deleted here; doing so returns 400. Use `/transfers` instead.
 - The summary leaves transfers out.
 
-## Transfers
+#### Transfers
 
 | Method | Route | Body / query | Response |
 |---|---|---|---|
@@ -67,7 +82,7 @@ Base URL: `{API_URL}/api`. Every route needs `Authorization: Bearer <Auth0 acces
 
 A transfer writes an Expense leg on the source wallet and an Income leg on the destination wallet, both with `isTransfer=true`. Both legs and the transfer row are written in one atomic D1 batch.
 
-## Categories
+#### Categories
 
 | Method | Route | Body / query | Response |
 |---|---|---|---|
@@ -81,7 +96,7 @@ A transfer writes an Expense leg on the source wallet and an Income leg on the d
 - Updating or deleting a system category returns 403.
 - Deleting a category that transactions use returns 400.
 
-## Icons
+#### Icons
 
 | Method | Route | Body / query | Response |
 |---|---|---|---|
@@ -97,11 +112,34 @@ A transfer writes an Expense leg on the source wallet and an Income leg on the d
 - `value` is an emoji, an SVG `<path …/>` fragment (24×24), or an image URL.
 - Updating or deleting a system icon returns 403.
 
-## Differences from the .NET API
+### Non-functional
+- Not-owned rows are 404, never 403 (system rows are visible to all but immutable: 403).
+- Multi-row writes are atomic (`DB.batch`).
 
-1. `GET /transactions/summary` takes repeated `walletIds`, not a single `walletId`, so the Monthly Income/Expense tiles work with several wallets selected.
-2. Deleting a wallet also deletes every transfer that touches it, together with **both** legs. In .NET the other wallet's leg was left behind as an orphan that couldn't be deleted.
-3. User-created icons belong to their creator. In .NET they were global and anyone could edit them. System icons are still shared.
-4. Creating a transfer is atomic (one D1 batch).
-5. Icon upload is a multipart POST to the Worker, which stores the file in R2 and serves it. It replaces the presigned R2 URL flow.
-6. User ids are Auth0 `sub` strings, and ids are UUID strings.
+## Design decisions
+Differences from the .NET API:
+
+| Decision | Choice | Why |
+|----------|--------|-----|
+| Summary wallet filter | Repeated `walletIds`, not a single `walletId` | Monthly Income/Expense tiles work with several wallets selected |
+| Wallet delete | Also deletes every transfer touching it, with both legs | In .NET the other wallet's leg was left as an undeletable orphan |
+| Icon ownership | User-created icons belong to their creator; system icons stay shared | In .NET they were global and anyone could edit them |
+| Transfer creation | Atomic (one D1 batch) | Avoid half-written transfers |
+| Icon upload | Multipart POST to the Worker, stored in R2 and served by the Worker | Replaces the presigned R2 URL flow |
+| Ids | Auth0 `sub` strings for users, UUID strings for rows | Auth0 and D1 fit |
+
+## API and data changes
+Base URL: `{API_URL}/api`. See Requirements for all routes.
+
+## UI changes
+None.
+
+## Acceptance criteria
+- [ ] All routes above behave as described.
+- [ ] Every route except `GET /api/icons/files/:key` returns 401 without a valid token.
+
+## Test plan
+One test file per endpoint under `backend/test/features/<resource>/`, covering 401, validation 400, ownership 404 and the happy path.
+
+## Open questions
+- None.

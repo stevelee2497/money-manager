@@ -4,7 +4,7 @@ Standalone wallet and transaction manager (Angular + Cloudflare Workers + D1 + R
 
 - Backend: `backend/` — `npm --prefix /home/ubuntu/jupiter-wallet/backend test | run typecheck | run dev`.
 - Frontend: `frontend/` — `npm --prefix /home/ubuntu/jupiter-wallet/frontend test | run build | run dev`.
-- Docs: `docs/api.md` (contract), `docs/setup-and-deploy.md` (setup, Auth0, D1, R2, Pages, CI), `docs/requirements.md` (original brief).
+- Specs: `specs/prd-NNN-<slug>.md` (numbered PRDs). `prd-001` original brief, `prd-002` API contract, `prd-003` setup/deploy (Auth0, D1, R2, Pages, CI).
 
 ## The Ponytail rule: keep it simple
 
@@ -27,7 +27,7 @@ frontend/  src/lib/ (api.service, toast.service, theme.service, format, dateRang
            src/components/ (shared UI, *.component.ts)
            src/pages/<route>/ (<route>.component.{ts,html}, components/ (page-only UI), utils/)
            src/app.routes.ts (routes)
-docs/      requirements.md  api.md  setup-and-deploy.md
+specs/     prd-001-...md  prd-002-...md  (next free number for new PRDs)
 ```
 
 ## Backend conventions
