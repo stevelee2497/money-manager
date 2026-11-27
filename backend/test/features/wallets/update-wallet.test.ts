@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { api, createWallet, NIL_ID, systemCategoryId, uniqueUser, unknownId } from "../../helpers";
+import { api } from "../../helpers";
 
 describe("UpdateWallet", () => {
   it("WALLETS-UPDATE-001: without token returns 401", async () => {
-    const res = await api(null, "PATCH", `/wallets/${unknownId()}`, { name: `Updated_${crypto.randomUUID()}`, icon: "🏦" });
+    const res = await api(null, "PATCH", `/wallets/${crypto.randomUUID()}`, { name: "Updated", icon: "🏦" });
     expect(res.status).toBe(401);
   });
 
   it("WALLETS-UPDATE-002: valid data returns 200", async () => {
-    const user = uniqueUser();
-    const id = await createWallet(user, { initialBalance: 0, currency: "USD", icon: "💳" });
-    const updatedName = `Updated_${crypto.randomUUID()}`;
+    const user = `auth0|${crypto.randomUUID()}`;
+    const id = (await api(user, "POST", "/wallets", { name: "Main", initialBalance: 0, currency: "USD", icon: "💳" })).body.id;
+    const updatedName = "Updated";
 
     const res = await api(user, "PATCH", `/wallets/${id}`, { name: updatedName, icon: "🏦" });
 
@@ -22,9 +22,9 @@ describe("UpdateWallet", () => {
   });
 
   it("WALLETS-UPDATE-003: only icon returns 200 and keeps name", async () => {
-    const user = uniqueUser();
-    const originalName = `Wallet_${crypto.randomUUID()}`;
-    const id = await createWallet(user, { name: originalName, initialBalance: 0, currency: "USD", icon: "💳" });
+    const user = `auth0|${crypto.randomUUID()}`;
+    const originalName = "Main";
+    const id = (await api(user, "POST", "/wallets", { name: originalName, initialBalance: 0, currency: "USD", icon: "💳" })).body.id;
 
     const res = await api(user, "PATCH", `/wallets/${id}`, { icon: "🏦" });
 
@@ -35,28 +35,28 @@ describe("UpdateWallet", () => {
   });
 
   it("WALLETS-UPDATE-004: other user's wallet returns 404", async () => {
-    const owner = uniqueUser();
-    const other = uniqueUser();
-    const id = await createWallet(owner, { initialBalance: 0, currency: "USD", icon: "💳" });
+    const owner = `auth0|${crypto.randomUUID()}`;
+    const other = `auth0|${crypto.randomUUID()}`;
+    const id = (await api(owner, "POST", "/wallets", { name: "Main", initialBalance: 0, currency: "USD", icon: "💳" })).body.id;
 
-    const res = await api(other, "PATCH", `/wallets/${id}`, { name: `Hacked_${crypto.randomUUID()}`, icon: "🚫" });
+    const res = await api(other, "PATCH", `/wallets/${id}`, { name: "Hacked", icon: "🚫" });
 
     expect(res.status).toBe(404);
   });
 
   it("WALLETS-UPDATE-005: unknown id returns 404", async () => {
-    const res = await api(uniqueUser(), "PATCH", `/wallets/${unknownId()}`, { name: `Unknown_${crypto.randomUUID()}`, icon: "🏦" });
+    const res = await api(`auth0|${crypto.randomUUID()}`, "PATCH", `/wallets/${crypto.randomUUID()}`, { name: "Unknown", icon: "🏦" });
     expect(res.status).toBe(404);
   });
 
   it("WALLETS-UPDATE-006: computed balance remains unchanged", async () => {
-    const user = uniqueUser();
-    const id = await createWallet(user, { initialBalance: 100, currency: "USD", icon: "💳" });
-    const incomeCategoryId = await systemCategoryId(user, "Income");
-    await api(user, "POST", "/transactions", { walletId: id, amount: 25, type: "Income", date: "2025-01-13", note: `Txn_${crypto.randomUUID()}`, categoryId: incomeCategoryId });
+    const user = `auth0|${crypto.randomUUID()}`;
+    const id = (await api(user, "POST", "/wallets", { name: "Main", initialBalance: 100, currency: "USD", icon: "💳" })).body.id;
+    const incomeCategoryId = (await api(user, "POST", "/categories", { name: "Salary", type: "Income" })).body.id;
+    await api(user, "POST", "/transactions", { walletId: id, amount: 25, type: "Income", date: "2025-01-13", note: "Pay", categoryId: incomeCategoryId });
     const before = await api(user, "GET", `/wallets/${id}`);
 
-    const update = await api(user, "PATCH", `/wallets/${id}`, { name: `Renamed_${crypto.randomUUID()}`, icon: "🏦" });
+    const update = await api(user, "PATCH", `/wallets/${id}`, { name: "Renamed", icon: "🏦" });
 
     expect(update.status).toBe(200);
     const after = await api(user, "GET", `/wallets/${id}`);
@@ -65,9 +65,9 @@ describe("UpdateWallet", () => {
   });
 
   it("WALLETS-UPDATE-007: null icon keeps existing value", async () => {
-    const user = uniqueUser();
-    const newName = `Wallet_${crypto.randomUUID()}`;
-    const id = await createWallet(user, { initialBalance: 0, currency: "USD", icon: "💳" });
+    const user = `auth0|${crypto.randomUUID()}`;
+    const newName = "Renamed";
+    const id = (await api(user, "POST", "/wallets", { name: "Main", initialBalance: 0, currency: "USD", icon: "💳" })).body.id;
 
     const res = await api(user, "PATCH", `/wallets/${id}`, { name: newName, icon: null });
 
@@ -78,7 +78,7 @@ describe("UpdateWallet", () => {
   });
 
   it("WALLETS-UPDATE-008: empty id returns 400", async () => {
-    const res = await api(uniqueUser(), "PATCH", `/wallets/${NIL_ID}`, { name: "Test" });
+    const res = await api(`auth0|${crypto.randomUUID()}`, "PATCH", `/wallets/00000000-0000-0000-0000-000000000000`, { name: "Test" });
     expect(res.status).toBe(400);
   });
 });

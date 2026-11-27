@@ -59,7 +59,7 @@ docs/      requirements.md  api.md  setup-and-deploy.md
 ## Testing
 
 - Backend: vitest in the Workers runtime (`@cloudflare/vitest-plugin`) against in-memory D1 and R2. `npm --prefix backend test`.
-- Every test creates its own user with `uniqueUser()` and signs a token with `api(user, ...)`, so tests are independent. Payloads are inline in the test; use the arrange helpers in `test/helpers.ts` (`createWallet`, `createTransaction`, ...) only for setup.
+- Every test is self-contained: it creates its own user inline (``const user = `auth0|${crypto.randomUUID()}` ``) and calls `api(user, ...)` (which signs the token), so tests are independent. All arrangement and payloads are written in the test body with literal names, notes and dates (no random suffixes, no `today()`); ids come from `.body.id` of plain `api(user, "POST", ...)` calls, and arrange calls are not status-checked. `test/helpers.ts` holds only `api`, `tokenFor` and `ApiResult`; don't add arrange helpers. A test that needs "some category" creates one with `POST /categories`; look up a system category (`GET /categories?type=...`, `isSystem`) only when it is the subject of the test. The only file-local helpers are `pngBytes`/`formWith` in `upload-icon-image.test.ts`.
 - Test names keep the original .NET ids (`WALLETS-CREATE-001: ...`). One test file per endpoint under `test/features/<resource>/`.
 - Every behaviour change or bug fix gets a test. Cover 401, validation 400, ownership 404 and the happy path.
 - Test data is always synthetic. Never use real personal or health data.

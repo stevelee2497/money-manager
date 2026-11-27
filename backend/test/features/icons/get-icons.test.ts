@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { api, createIcon, uniqueUser } from "../../helpers";
+import { api } from "../../helpers";
 
 describe("GetIcons", () => {
   it("ICONS-GET-001: without token return 401", async () => {
@@ -8,13 +8,15 @@ describe("GetIcons", () => {
   });
 
   it("ICONS-GET-002: with token return 200 and all icons", async () => {
-    const res = await api(uniqueUser(), "GET", "/icons");
+    const user = `auth0|${crypto.randomUUID()}`;
+    const res = await api(user, "GET", "/icons");
     expect(res.status).toBe(200);
     expect(res.body.length).toBeGreaterThan(0);
   });
 
   it("ICONS-GET-003: with group filter return group and general icons", async () => {
-    const res = await api(uniqueUser(), "GET", "/icons?group=Wallet");
+    const user = `auth0|${crypto.randomUUID()}`;
+    const res = await api(user, "GET", "/icons?group=Wallet");
 
     expect(res.status).toBe(200);
     expect(res.body.length).toBeGreaterThan(0);
@@ -24,7 +26,7 @@ describe("GetIcons", () => {
   });
 
   it("ICONS-GET-004: with invalid group return all icons", async () => {
-    const user = uniqueUser();
+    const user = `auth0|${crypto.randomUUID()}`;
     const all = await api(user, "GET", "/icons");
 
     const res = await api(user, "GET", "/icons?group=NotAGroup");
@@ -34,7 +36,8 @@ describe("GetIcons", () => {
   });
 
   it("ICONS-GET-005: results ordered by sort order", async () => {
-    const res = await api(uniqueUser(), "GET", "/icons?group=Wallet");
+    const user = `auth0|${crypto.randomUUID()}`;
+    const res = await api(user, "GET", "/icons?group=Wallet");
 
     expect(res.status).toBe(200);
     const sortOrders = res.body.filter((i: any) => i.group === "Wallet").map((i: any) => i.sortOrder);
@@ -42,17 +45,18 @@ describe("GetIcons", () => {
   });
 
   it("ICONS-GET-006 (extra): another user's icon is not listed", async () => {
-    const owner = uniqueUser("owner");
-    const id = await createIcon(owner);
+    const owner = `auth0|${crypto.randomUUID()}`;
+    const other = `auth0|${crypto.randomUUID()}`;
+    const id = (await api(owner, "POST", "/icons", { value: "🧪", name: "Icon", group: "General", sortOrder: 0 })).body.id;
 
-    const res = await api(uniqueUser("other"), "GET", "/icons");
+    const res = await api(other, "GET", "/icons");
 
     expect(res.body.some((i: any) => i.id === id)).toBe(false);
   });
 
   it("ICONS-GET-007 (extra): lists system icons plus the user's own icons", async () => {
-    const user = uniqueUser();
-    const id = await createIcon(user);
+    const user = `auth0|${crypto.randomUUID()}`;
+    const id = (await api(user, "POST", "/icons", { value: "🧪", name: "Icon", group: "General", sortOrder: 0 })).body.id;
 
     const res = await api(user, "GET", "/icons");
 

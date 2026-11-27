@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { api, createWallet, systemCategoryId, uniqueUser, unknownId } from "../../helpers";
+import { api } from "../../helpers";
 
 describe("DeleteWallet", () => {
   it("WALLETS-DELETE-001: no token returns 401", async () => {
-    const res = await api(null, "DELETE", `/wallets/${unknownId()}`);
+    const res = await api(null, "DELETE", `/wallets/${crypto.randomUUID()}`);
     expect(res.status).toBe(401);
   });
 
   it("WALLETS-DELETE-002: owned wallet returns 200", async () => {
-    const user = uniqueUser();
-    const id = await createWallet(user, { initialBalance: 0, currency: "USD", icon: "💳" });
+    const user = `auth0|${crypto.randomUUID()}`;
+    const id = (await api(user, "POST", "/wallets", { name: "Main", initialBalance: 0, currency: "USD", icon: "💳" })).body.id;
 
     const res = await api(user, "DELETE", `/wallets/${id}`);
 
@@ -19,9 +19,9 @@ describe("DeleteWallet", () => {
   });
 
   it("WALLETS-DELETE-003: other user's wallet returns 404", async () => {
-    const owner = uniqueUser();
-    const other = uniqueUser();
-    const id = await createWallet(owner, { initialBalance: 0, currency: "USD", icon: "💳" });
+    const owner = `auth0|${crypto.randomUUID()}`;
+    const other = `auth0|${crypto.randomUUID()}`;
+    const id = (await api(owner, "POST", "/wallets", { name: "Main", initialBalance: 0, currency: "USD", icon: "💳" })).body.id;
 
     const res = await api(other, "DELETE", `/wallets/${id}`);
 
@@ -29,17 +29,17 @@ describe("DeleteWallet", () => {
   });
 
   it("WALLETS-DELETE-004: unknown id returns 404", async () => {
-    const res = await api(uniqueUser(), "DELETE", `/wallets/${unknownId()}`);
+    const res = await api(`auth0|${crypto.randomUUID()}`, "DELETE", `/wallets/${crypto.randomUUID()}`);
     expect(res.status).toBe(404);
   });
 
   it("WALLETS-DELETE-005: delete removes associated transactions", async () => {
-    const user = uniqueUser();
-    const id = await createWallet(user, { initialBalance: 100, currency: "USD", icon: "💳" });
-    const incomeCategoryId = await systemCategoryId(user, "Income");
-    const expenseCategoryId = await systemCategoryId(user, "Expense");
-    await api(user, "POST", "/transactions", { walletId: id, amount: 20, type: "Income", date: "2025-01-14", note: `Txn_${crypto.randomUUID()}`, categoryId: incomeCategoryId });
-    await api(user, "POST", "/transactions", { walletId: id, amount: 5, type: "Expense", date: "2025-01-15", note: `Txn_${crypto.randomUUID()}`, categoryId: expenseCategoryId });
+    const user = `auth0|${crypto.randomUUID()}`;
+    const id = (await api(user, "POST", "/wallets", { name: "Main", initialBalance: 100, currency: "USD", icon: "💳" })).body.id;
+    const incomeCategoryId = (await api(user, "POST", "/categories", { name: "Salary", type: "Income" })).body.id;
+    const expenseCategoryId = (await api(user, "POST", "/categories", { name: "Food", type: "Expense" })).body.id;
+    await api(user, "POST", "/transactions", { walletId: id, amount: 20, type: "Income", date: "2025-01-14", note: "Pay", categoryId: incomeCategoryId });
+    await api(user, "POST", "/transactions", { walletId: id, amount: 5, type: "Expense", date: "2025-01-15", note: "Lunch", categoryId: expenseCategoryId });
 
     const res = await api(user, "DELETE", `/wallets/${id}`);
 
@@ -50,8 +50,8 @@ describe("DeleteWallet", () => {
   });
 
   it("WALLETS-DELETE-006: deleted wallet is excluded from list", async () => {
-    const user = uniqueUser();
-    const id = await createWallet(user, { initialBalance: 0, currency: "USD", icon: "💳" });
+    const user = `auth0|${crypto.randomUUID()}`;
+    const id = (await api(user, "POST", "/wallets", { name: "Main", initialBalance: 0, currency: "USD", icon: "💳" })).body.id;
     await api(user, "DELETE", `/wallets/${id}`);
 
     const res = await api(user, "GET", "/wallets");
