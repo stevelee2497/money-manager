@@ -4,7 +4,8 @@ Standalone wallet and transaction manager (Angular + Cloudflare Workers + D1 + R
 
 - Backend: `backend/` — `npm --prefix /home/ubuntu/jupiter-wallet/backend test | run typecheck | run dev`.
 - Frontend: `frontend/` — `npm --prefix /home/ubuntu/jupiter-wallet/frontend test | run build | run dev`.
-- Specs: `specs/prd-NNN-<slug>.md` (numbered PRDs). `prd-001` original brief, `prd-002` API contract, `prd-003` setup/deploy (Auth0, D1, R2, Pages, CI).
+- Specs: `specs/prd-NNN-<slug>.md` (numbered PRDs). `prd-001` original brief, `prd-002` API contract, `prd-003` setup/deploy (Auth0, D1, R2, Pages, CI), `prd-005` end-to-end UI tests.
+- E2E: `e2e/` — `npm --prefix /home/ubuntu/jupiter-wallet/e2e test`. First time on a machine: `npm --prefix e2e ci` and `npx --prefix e2e playwright install --with-deps chromium`.
 
 ## The Ponytail rule: keep it simple
 
@@ -27,6 +28,8 @@ frontend/  src/lib/ (api.service, toast.service, theme.service, format, dateRang
            src/components/ (shared UI, *.component.ts)
            src/pages/<route>/ (<route>.component.{ts,html}, components/ (page-only UI), utils/)
            src/app.routes.ts (routes)
+e2e/       auth.ts (test keypair, token minting, Auth0 SDK cache)   playwright.config.ts (starts both servers)
+           tests/fixtures.ts (signed-in page, create, choose, walletCard)   tests/<journey>.spec.ts
 specs/     prd-001-...md  prd-002-...md  (next free number for new PRDs)
 ```
 
@@ -64,6 +67,7 @@ specs/     prd-001-...md  prd-002-...md  (next free number for new PRDs)
 - Every behaviour change or bug fix gets a test. Cover 401, validation 400, ownership 404 and the happy path.
 - Test data is always synthetic. Never use real personal or health data.
 - Frontend: `ng test` (Vitest + jsdom) for pure helpers and small components. Test files are `*.test.ts` next to the code. Import `describe`/`expect`/`it` from `vitest`. One top-level `describe` per unit (one per exported function for helpers); no "should create" tests; render components with `TestBed.createComponent(X, { bindings: [inputBinding(...)] })`. `npm --prefix frontend test`.
+- E2E: Playwright (Chromium) in `e2e/`. It starts `wrangler dev` (fresh local D1/R2, migrations applied) and the Angular dev server, and never touches real Auth0: `auth.ts` mints RS256 tokens with a throwaway keypair, the backend trusts them through `AUTH0_JWKS`, and the `page` fixture seeds the Auth0 SDK localStorage cache so the app starts signed in. Requests to the Auth0 tenant are blocked and fail the test. Each test gets its own user (`user` fixture), so tests run fully in parallel with no DB reset. Arrange data with the `create` fixture (API), then act and assert through the UI only (roles, titles, placeholders; no sleeps, no `networkidle`). Literal names, notes and dates; ids `E2E-<AREA>-NNN`; one spec per user journey in `e2e/tests/`. Assert only on data the test created (system rows are shared). Journeys and UI behaviour only: 401/400/404 rules stay in the backend tests. Every new user-facing feature gets an E2E journey test. If a test fails, fix the test only when the app is right; never weaken an assertion to get green.
 
 ## Shell prompts
 
@@ -76,4 +80,5 @@ Read files with the Read tool (several Read calls in parallel), never with Bash 
 ```
 npm --prefix backend run typecheck && npm --prefix backend test
 npm --prefix frontend run build && npm --prefix frontend test
+npm --prefix e2e test
 ```
