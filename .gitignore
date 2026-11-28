@@ -29,3 +29,8 @@ Thumbs.db
 
 # Graphify output
 graphify-out/
+
+# E2E
+e2e/.state/
+e2e/test-results/
+e2e/playwright-report/

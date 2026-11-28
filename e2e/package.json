@@ -1,0 +1,13 @@
+{
+  "name": "jupiter-wallet-e2e",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11"
+  }
+}
