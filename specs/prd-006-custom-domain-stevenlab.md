@@ -18,10 +18,10 @@ The app is served from `money-manager-e4c.pages.dev` (frontend) and `api-wallet.
 
 ## Requirements
 ### Functional
-- `frontend/src/environments/environment.ts` `apiUrl` is `https://api.stevenlab.qd.je`. `environment.development.ts` is unchanged.
-- `backend/wrangler.jsonc` `ALLOWED_ORIGINS` is `http://localhost:5173,https://stevenlab.qd.je` (old pages.dev origin removed).
-- `backend/wrangler.jsonc` declares `"routes": [{ "pattern": "api.stevenlab.qd.je", "custom_domain": true }]`.
-- `specs/prd-003-setup-and-deploy.md` examples and URLs are updated to the new domain.
+- Frontend is served at `https://app.stevenlab.qd.je` (CNAME `app` -> `money-manager-e4c.pages.dev.` at DigitalPlat; the zone stays on DigitalPlat DNS).
+- The API stays on `https://jupiter-wallet-api.stevelee2497.workers.dev` (Worker custom domains need a Cloudflare-hosted zone), so `environment.ts` `apiUrl` is unchanged.
+- `backend/wrangler.jsonc` `ALLOWED_ORIGINS` is `http://localhost:5173,https://app.stevenlab.qd.je` (old pages.dev origin removed).
+- `specs/prd-003-setup-and-deploy.md` examples and URLs are updated to the new frontend domain.
 
 ### Non-functional
 - No secrets committed. Only values already public in `environment.ts` reach the browser.
@@ -40,12 +40,10 @@ The app is served from `money-manager-e4c.pages.dev` (frontend) and `api-wallet.
 None.
 
 ## Manual steps (outside the repo)
-1. Add `stevenlab.qd.je` as a zone in Cloudflare; copy the assigned nameservers.
-2. At DigitalPlat (DNS / nameserver settings for the domain), replace the nameservers with the Cloudflare ones. Wait until the zone is Active.
-3. Cloudflare Pages project: add custom domain `stevenlab.qd.je`.
-4. Deploy the backend (`wrangler deploy`) so the `api.stevenlab.qd.je` custom domain is created.
-5. Auth0 application: set Allowed Callback URLs, Allowed Logout URLs and Allowed Web Origins to `http://localhost:5173, https://stevenlab.qd.je`.
-6. Rebuild and redeploy the frontend with the new `apiUrl`.
+1. DigitalPlat DNS: CNAME `app` -> `money-manager-e4c.pages.dev.` (trailing dot).
+2. Cloudflare Pages project: add custom domain `app.stevenlab.qd.je` and wait for Active.
+3. Deploy the backend (`wrangler deploy`) so the new `ALLOWED_ORIGINS` applies.
+4. Auth0 application: set Allowed Callback URLs, Allowed Logout URLs and Allowed Web Origins to `http://localhost:5173, https://app.stevenlab.qd.je`.
 
 ## UI changes
 None.
