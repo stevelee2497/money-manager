@@ -3,7 +3,7 @@
 	"name": "jupiter-wallet-api",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-10-01",
-	"routes": [{ "pattern": "api-wallet.quoctran.qzz.io", "custom_domain": true }],
+	"workers_dev": true,
 	"d1_databases": [
 		{
 			"binding": "DB",
