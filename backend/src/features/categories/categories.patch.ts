@@ -8,9 +8,13 @@ import type { CategoryRow } from "./index";
 
 const updateSchema = z.object({ name: required("Name").max(100, "Name must be at most 100 characters.").nullish(), icon: z.string().nullish() });
 
+const FIND_CATEGORY = "SELECT * FROM categories WHERE id = :id";
+
+const UPDATE_CATEGORY = "UPDATE categories SET name = :name, icon = :icon, updated_at = :updatedAt WHERE id = :id";
+
 /** Loads a category the user may modify: 404 if missing, 403 if system, 404 if owned by someone else. */
 const findEditable = async (db: D1Database, id: string, userId: string) => {
-  const category = await first<CategoryRow>(db, "SELECT * FROM categories WHERE id = ?", id);
+  const category = await first<CategoryRow>(db, FIND_CATEGORY, { id });
   if (!category) throw notFound();
   if (category.is_system) throw forbidden();
   if (category.user_id !== userId) throw notFound();
@@ -21,6 +25,6 @@ export const updateCategory = async (c: AppContext) => {
   const id = idParam(c);
   const body = await parseBody(c, updateSchema);
   const category = await findEditable(c.env.DB, id, c.get("userId"));
-  await run(c.env.DB, "UPDATE categories SET name = ?, icon = ?, updated_at = ? WHERE id = ?", body.name ?? category.name, body.icon ?? category.icon, now(), id);
+  await run(c.env.DB, UPDATE_CATEGORY, { name: body.name ?? category.name, icon: body.icon ?? category.icon, updatedAt: now(), id });
   return ok(c, { id });
 };
