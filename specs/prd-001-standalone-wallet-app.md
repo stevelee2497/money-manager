@@ -40,7 +40,67 @@ Wallet and transaction management lives inside the .NET SourceBase system (web t
 | Complexity | Simplest option that works | The ultimate rule of the project |
 
 ## API and data changes
-See PRD-002.
+API contract: see PRD-002.
+
+### Database tables (D1 / SQLite, `backend/migrations/0001_init.sql`)
+Common to all tables: `id` is a text GUID primary key, `created_at` is required, `updated_at` is nullable. Dates are `yyyy-MM-dd` text. Enum values are strings.
+
+```mermaid
+erDiagram
+  wallets {
+    text id
+    text user_id
+    text name
+    real initial_balance
+    text currency
+    text icon
+  }
+  categories {
+    text id
+    text user_id
+    text name
+    text type
+    text icon
+    int is_system
+  }
+  icons {
+    text id
+    text user_id
+    text value
+    text name
+    text grp
+    int sort_order
+    int is_system
+  }
+  transactions {
+    text id
+    text user_id
+    text wallet_id
+    text category_id
+    real amount
+    text type
+    text date
+    text note
+    int is_transfer
+  }
+  transfers {
+    text id
+    text user_id
+    text from_wallet_id
+    text to_wallet_id
+    text from_transaction_id
+    text to_transaction_id
+    real amount
+    text date
+    text note
+  }
+  wallets ||--o{ transactions : "wallet_id, cascade"
+  categories |o--o{ transactions : "category_id"
+  wallets ||--o{ transfers : "from_wallet_id, cascade"
+  wallets ||--o{ transfers : "to_wallet_id, cascade"
+```
+
+`0002_seed.sql` seeds the system categories and icons.
 
 ## UI changes
 Same look as the existing .NET UI; top bar with Wallets and Categories icons only.
