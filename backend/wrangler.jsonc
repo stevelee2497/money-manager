@@ -21,6 +21,6 @@
 	"vars": {
 		"AUTH0_DOMAIN": "dev-stevenqt.us.auth0.com",
 		"AUTH0_AUDIENCE": "https://jupiter-wallet-api",
-		"ALLOWED_ORIGINS": "http://localhost:5173,https://money-manager-e4c.pages.dev"
+		"ALLOWED_ORIGINS": "http://localhost:5173,https://app.stevenlab.qd.je"
 	}
 }
