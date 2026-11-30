@@ -8,7 +8,7 @@ const toTransaction = (t: TxRow) => ({ id: t.id, amount: t.amount, type: t.type,
 
 const GET_TRANSACTION = `SELECT t.id, t.amount, t.type, t.date, t.note, t.wallet_id, w.name AS wallet_name, t.category_id, c.name AS category_name, t.is_transfer
   FROM transactions t JOIN wallets w ON w.id = t.wallet_id LEFT JOIN categories c ON c.id = t.category_id
-  WHERE t.id = :id AND t.user_id = :userId`;
+  WHERE t.id = @id AND t.user_id = @userId`;
 
 export const getTransaction = async (c: AppContext) => {
   const tx = await first<TxRow>(c.env.DB, GET_TRANSACTION, { id: c.req.param("id")!, userId: c.get("userId") });

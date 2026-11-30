@@ -4,9 +4,9 @@ import { ok } from "../../lib/json";
 import type { AppContext } from "../../lib/types";
 import type { TxRow } from "./index";
 
-const FIND_TRANSACTION = "SELECT is_transfer FROM transactions WHERE id = :id AND user_id = :userId";
+const FIND_TRANSACTION = "SELECT is_transfer FROM transactions WHERE id = @id AND user_id = @userId";
 
-const DELETE_TRANSACTION = "DELETE FROM transactions WHERE id = :id";
+const DELETE_TRANSACTION = "DELETE FROM transactions WHERE id = @id";
 
 export const deleteTransaction = async (c: AppContext) => {
   const id = c.req.param("id")!;

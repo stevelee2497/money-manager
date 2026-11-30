@@ -3,15 +3,15 @@ export const now = () => new Date().toISOString();
 
 export type Params = Record<string, unknown>;
 
-// Matches a quoted string literal (kept as is) or a :name param.
-const TOKEN = /'(?:[^']|'')*'|:([A-Za-z_]\w*)/g;
+// Matches a quoted string literal (kept as is) or an @name param.
+const TOKEN = /'(?:[^']|'')*'|@([A-Za-z_]\w*)/g;
 
-/** Turns `:name` params into `?` and returns the values in bind order. Arrays expand to `?,?,?` (empty becomes NULL); undefined binds as NULL. */
+/** Turns `@name` params into `?` and returns the values in bind order. Arrays expand to `?,?,?` (empty becomes NULL); undefined binds as NULL. */
 export const parseSql = (sql: string, params: Params) => {
   const values: unknown[] = [];
   const text = sql.replace(TOKEN, (token, name?: string) => {
     if (!name) return token;
-    if (!(name in params)) throw new Error(`Missing SQL param :${name}`);
+    if (!(name in params)) throw new Error(`Missing SQL param @${name}`);
     const value = params[name];
     if (!Array.isArray(value)) { values.push(value ?? null); return "?"; }
     if (!value.length) return "NULL";

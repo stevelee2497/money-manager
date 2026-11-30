@@ -8,9 +8,9 @@ import type { WalletRow } from "./index";
 
 const updateSchema = z.object({ name: required("Name").max(100, "Name must be at most 100 characters.").nullish(), icon: z.string().nullish() });
 
-const FIND_WALLET = "SELECT name, icon FROM wallets WHERE id = :id AND user_id = :userId";
+const FIND_WALLET = "SELECT name, icon FROM wallets WHERE id = @id AND user_id = @userId";
 
-const UPDATE_WALLET = "UPDATE wallets SET name = :name, icon = :icon, updated_at = :updatedAt WHERE id = :id";
+const UPDATE_WALLET = "UPDATE wallets SET name = @name, icon = @icon, updated_at = @updatedAt WHERE id = @id";
 
 export const updateWallet = async (c: AppContext) => {
   const id = idParam(c);

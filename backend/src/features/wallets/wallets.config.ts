@@ -7,9 +7,9 @@ import { idParam, parseBody, required } from "../../lib/validate";
 
 const configSchema = z.object({ currency: required("Currency").max(10, "Currency must be at most 10 characters.") });
 
-const WALLET_EXISTS = "SELECT 1 AS x FROM wallets WHERE id = :id AND user_id = :userId";
+const WALLET_EXISTS = "SELECT 1 AS x FROM wallets WHERE id = @id AND user_id = @userId";
 
-const UPDATE_CURRENCY = "UPDATE wallets SET currency = :currency, updated_at = :updatedAt WHERE id = :id";
+const UPDATE_CURRENCY = "UPDATE wallets SET currency = @currency, updated_at = @updatedAt WHERE id = @id";
 
 export const configureWallet = async (c: AppContext) => {
   const id = idParam(c);

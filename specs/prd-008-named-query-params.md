@@ -1,5 +1,7 @@
 # Named query params
 
+> The param prefix changed from `:name` to `@name`; see prd-009.
+
 ## Problem
 Backend handlers build SQL with positional `?` values and, for the filtered lists, assemble WHERE clauses dynamically in code. The full query is not readable in one place and the params are easy to misorder.
 
