@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Wallet } from "../../../lib/types";
-import { PIE_COLORS, buildPieData } from "./pie-data";
+import type { Wallet } from "../../../src/lib/types";
+import { PIE_COLORS, buildPieData } from "../../../src/pages/wallets/utils/pie-data";
 
 const wallet = (id: string, balance: number): Wallet => ({ id, name: `W${id}`, balance, initialBalance: 0, currency: "VND" });
 

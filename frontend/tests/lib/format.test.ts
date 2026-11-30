@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAmount, formatDisplayDate, formatPercent, signedAmount } from "./format";
+import { formatAmount, formatDisplayDate, formatPercent, signedAmount } from "../../src/lib/format";
 
 describe("formatAmount", () => {
   it("formats amounts without decimals and with separators", () => {

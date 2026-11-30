@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DATE_RANGE, mergeDateRanges, resolveDateRange } from "./dateRanges";
+import { DATE_RANGE, mergeDateRanges, resolveDateRange } from "../../src/lib/dateRanges";
 
 const TODAY = new Date(2026, 9, 10);
 const NO_CUSTOM = { from: null, to: null };
