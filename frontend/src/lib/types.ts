@@ -12,8 +12,6 @@ export type IconItem = { id: string; value: string; name: string; group: IconGro
 export type ApiError = { traceId?: string; code: string; message: string; errors?: Record<string, string[]> };
 export type Toast = { id: string; code: string; message: string; traceId?: string; createdAt: number };
 
-export type ApiResult<T> = { data?: T; error?: ApiError };
-export type ApiOptions = { silent?: boolean };
 export type Created = { id: string };
 export type Deleted = { success: boolean };
 

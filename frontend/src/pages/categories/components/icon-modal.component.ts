@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal, type OnInit } from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal, type OnInit } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { EMPTY, catchError, finalize } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { Icon } from "../../../components/icon.component";
 import { Modal, ModalActions } from "../../../components/modal.component";
@@ -79,6 +81,7 @@ export class IconModal implements OnInit {
   readonly saved = output();
 
   private readonly api = inject(Api);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly modes = MODES;
   protected readonly groupOptions = GROUP_OPTIONS;
   protected readonly accept = ACCEPT;
@@ -111,17 +114,15 @@ export class IconModal implements OnInit {
     this.value.set("");
   }
 
-  protected async upload(file?: File) {
+  protected upload(file?: File) {
     if (!file) return;
     if (file.size > MAX_UPLOAD_BYTES) return this.error.set("Image must be 5 MB or smaller.");
     this.error.set(null);
     this.uploading.set(true);
-    const { data } = await this.api.uploadIcon(file);
-    this.uploading.set(false);
-    if (data) this.value.set(data.iconUrl);
+    this.api.uploadIcon(file).pipe(catchError(() => EMPTY), finalize(() => this.uploading.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe(({ iconUrl }) => this.value.set(iconUrl));
   }
 
-  protected async save() {
+  protected save() {
     const name = this.name().trim();
     const value = this.value().trim();
     if (!name) return this.error.set("Name is required.");
@@ -130,8 +131,7 @@ export class IconModal implements OnInit {
     this.saving.set(true);
     const body = { value, name, group: this.group() as IconGroup, sortOrder: Number(this.sortOrder()) || 0 };
     const icon = this.icon();
-    const { error } = icon ? await this.api.updateIcon(icon.id, body) : await this.api.createIcon(body);
-    this.saving.set(false);
-    if (!error) this.saved.emit();
+    const request = icon ? this.api.updateIcon(icon.id, body) : this.api.createIcon(body);
+    request.pipe(catchError(() => EMPTY), finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe(() => this.saved.emit());
   }
 }

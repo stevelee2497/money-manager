@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, resource, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, linkedSignal, signal } from "@angular/core";
+import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ConfirmDialog } from "../../components/confirm-dialog.component";
 import { Glyph } from "../../components/glyph.component";
 import { Icon } from "../../components/icon.component";
@@ -8,7 +9,9 @@ import { Spinner } from "../../components/spinner.component";
 import { Api } from "../../lib/api.service";
 import { DATE_RANGE, DATE_RANGE_OPTIONS, mergeDateRanges, resolveDateRange, type Custom } from "../../lib/dateRanges";
 import { formatAmount, formatDisplayDate, signedAmount } from "../../lib/format";
-import type { ApiResult, Paged, Transaction, TransactionQuery, TransactionSummary, TransactionType, Wallet } from "../../lib/types";
+import { apiError } from "../../lib/http";
+import { valueOf } from "../../lib/resource";
+import type { Paged, Transaction, TransactionQuery, TransactionSummary, TransactionType, Wallet } from "../../lib/types";
 import { CustomRangeModal } from "./components/custom-range-modal.component";
 import { PieChart } from "./components/pie-chart.component";
 import { TransactionModal } from "./components/transaction-modal.component";
@@ -16,8 +19,8 @@ import { TransferModal } from "./components/transfer-modal.component";
 import { WalletModal } from "./components/wallet-modal.component";
 import { PAGE_SIZE, TRANSACTION_TYPE } from "./utils/constants";
 
-type TransactionsResult = ApiResult<Paged<Transaction>> | undefined;
-type SummaryResult = ApiResult<TransactionSummary> | undefined;
+type TransactionsResult = Paged<Transaction> | undefined;
+type SummaryResult = TransactionSummary | undefined;
 
 const DEFAULT_RANGE: string[] = [DATE_RANGE.thisYear];
 const NO_CUSTOM: Custom = { from: null, to: null };
@@ -40,6 +43,7 @@ const toggled = <T>(list: T[], item: T) => (list.includes(item) ? list.filter((x
 })
 export class WalletsComponent {
   private readonly api = inject(Api);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly paths = ICON_PATHS;
   protected readonly types = TRANSACTION_TYPE;
   protected readonly pageSize = PAGE_SIZE;
@@ -65,34 +69,34 @@ export class WalletsComponent {
   protected readonly deletingWallet = signal<Wallet | null>(null);
   protected readonly deletingTransaction = signal<Transaction | null>(null);
 
-  private readonly walletsResource = resource({ loader: () => this.api.getWallets() });
-  private readonly categoriesResource = resource({ loader: () => this.api.getCategories() });
-  private readonly transactionsResource = resource({ params: () => this.query(), loader: ({ params }) => this.api.getTransactions(params) });
-  private readonly summaryResource = resource({
+  private readonly walletsResource = rxResource({ stream: () => this.api.getWallets() });
+  private readonly categoriesResource = rxResource({ stream: () => this.api.getCategories() });
+  private readonly transactionsResource = rxResource({ params: () => this.query(), stream: ({ params }) => this.api.getTransactions(params) });
+  private readonly summaryResource = rxResource({
     params: () => ({ walletIds: this.walletIds() }),
-    loader: ({ params }) => {
+    stream: ({ params }) => {
       const month = resolveDateRange(DATE_RANGE.thisMonth);
       return this.api.getSummary({ ...params, dateFrom: month.from ?? undefined, dateTo: month.to ?? undefined });
     },
   });
 
   // A resource drops its value while new params load; keep the last result so the list blurs instead of vanishing.
-  private readonly lastTransactions = linkedSignal<TransactionsResult, TransactionsResult>({ source: () => this.transactionsResource.value(), computation: (result, previous) => result ?? previous?.value });
-  private readonly lastSummary = linkedSignal<SummaryResult, SummaryResult>({ source: () => this.summaryResource.value(), computation: (result, previous) => result ?? previous?.value });
+  private readonly lastTransactions = linkedSignal<TransactionsResult, TransactionsResult>({   source: () => valueOf(this.transactionsResource), computation: (result, previous) => result ?? previous?.value });
+    private readonly lastSummary = linkedSignal<SummaryResult, SummaryResult>({ source: () => valueOf(this.summaryResource), computation: (result, previous) => result ?? previous?.value });
 
   protected readonly dateRange = computed(() => mergeDateRanges(this.appliedRanges(), this.custom()));
   private readonly walletIds = computed(() => (this.selected().length > 0 ? this.selected() : undefined));
   protected readonly selectedWallet = computed(() => (this.selected().length === 1 ? this.wallets().find((w) => w.id === this.selected()[0]) : undefined));
   protected readonly categoryOptions = computed(() => this.categories().map((c) => ({ value: c.id, label: c.name, icon: c.icon })));
   protected readonly deleteWalletMessage = computed(() => `Delete '${this.deletingWallet()?.name}'?`);
-  protected readonly loading = computed(() => !this.walletsResource.hasValue());
-  protected readonly wallets = computed(() => this.walletsResource.value()?.data?.wallets ?? []);
-  protected readonly totalBalance = computed(() => this.walletsResource.value()?.data?.totalBalance ?? 0);
-  protected readonly categories = computed(() => this.categoriesResource.value()?.data ?? []);
-  protected readonly transactions = computed(() => this.lastTransactions()?.data?.items ?? []);
-  protected readonly total = computed(() => this.lastTransactions()?.data?.total ?? 0);
+  protected readonly loading = computed(() => this.walletsResource.isLoading() && !this.walletsResource.hasValue());
+  protected readonly wallets = computed(() => valueOf(this.walletsResource)?.wallets ?? []);
+  protected readonly totalBalance = computed(() => valueOf(this.walletsResource)?.totalBalance ?? 0);
+  protected readonly categories = computed(() => valueOf(this.categoriesResource) ?? []);
+  protected readonly transactions = computed(() => this.lastTransactions()?.items ?? []);
+  protected readonly total = computed(() => this.lastTransactions()?.total ?? 0);
   protected readonly loadingTransactions = computed(() => this.transactionsResource.isLoading());
-  protected readonly summary = computed(() => ({ totalIncome: this.lastSummary()?.data?.totalIncome ?? 0, totalExpense: this.lastSummary()?.data?.totalExpense ?? 0 }));
+  protected readonly summary = computed(() => ({ totalIncome: this.lastSummary()?.totalIncome ?? 0, totalExpense: this.lastSummary()?.totalExpense ?? 0 }));
 
   private readonly query = computed((): TransactionQuery => {
     const typeFilters = this.typeFilters();
@@ -102,10 +106,10 @@ export class WalletsComponent {
     return { page: this.page(), limit: PAGE_SIZE, walletIds: this.walletIds(), type: typeFilters.length === 1 ? typeFilters[0] : undefined, categoryIds: categoryIds.length > 0 ? categoryIds : undefined, dateFrom: range.from ?? undefined, dateTo: range.to ?? undefined, exclude: hasFilter ? "Transfer" : undefined };
   });
   protected readonly error = computed(() => {
-    const walletsError = this.walletsResource.value()?.error;
-    const transactionsError = this.transactionsResource.value()?.error;
-    if (walletsError) return walletsError.message ?? "Failed to load wallets.";
-    if (transactionsError) return transactionsError.message ?? "Failed to load transactions.";
+    const walletsError = this.walletsResource.error();
+    const transactionsError = this.transactionsResource.error();
+    if (walletsError) return apiError(walletsError).message;
+    if (transactionsError) return apiError(transactionsError).message;
     return this.actionError();
   });
   protected readonly deleteTransactionMessage = computed(() => {
@@ -207,22 +211,26 @@ export class WalletsComponent {
     this.deletingTransaction.set(transaction);
   }
 
-  protected async deleteWallet() {
+  protected deleteWallet() {
     const wallet = this.deletingWallet();
     if (!wallet) return;
     this.deletingWallet.set(null);
-    const { error } = await this.api.deleteWallet(wallet.id);
-    if (error) return this.actionError.set(error.message ?? "Failed to delete wallet.");
-    this.selected.update((list) => list.filter((x) => x !== wallet.id));
-    this.refresh();
+    this.api.deleteWallet(wallet.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.selected.update((list) => list.filter((x) => x !== wallet.id));
+        this.refresh();
+      },
+      error: (error) => this.actionError.set(apiError(error).message),
+    });
   }
 
-  protected async deleteTransaction() {
+  protected deleteTransaction() {
     const transaction = this.deletingTransaction();
     if (!transaction) return;
     this.deletingTransaction.set(null);
-    const { error } = await this.api.deleteTransaction(transaction.id);
-    if (error) return this.actionError.set(error.message ?? "Failed to delete transaction.");
-    this.refresh();
+    this.api.deleteTransaction(transaction.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => this.refresh(),
+      error: (error) => this.actionError.set(apiError(error).message),
+    });
   }
 }

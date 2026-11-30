@@ -1,9 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal, type OnInit } from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal, type OnInit } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { finalize } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { CurrencyInput } from "../../../components/currency-input.component";
 import { Modal, ModalActions } from "../../../components/modal.component";
 import { SelectInput } from "../../../components/select-input.component";
 import { Api } from "../../../lib/api.service";
+import { apiError } from "../../../lib/http";
 import { todayIso } from "../../../lib/format";
 import type { Wallet } from "../../../lib/types";
 import { SELECT_WALLET_OPTION, optionalText, walletOption } from "../utils/constants";
@@ -45,6 +48,7 @@ export class TransferModal implements OnInit {
   readonly saved = output();
 
   private readonly api = inject(Api);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly fromId = signal("");
   protected readonly toId = signal("");
   protected readonly amount = signal(0);
@@ -75,14 +79,14 @@ export class TransferModal implements OnInit {
     return null;
   }
 
-  protected async save() {
+  protected save() {
     const invalid = this.validate();
     this.error.set(invalid);
     if (invalid) return;
     this.saving.set(true);
-    const { error } = await this.api.createTransfer({ fromWalletId: this.fromId(), toWalletId: this.toId(), amount: this.amount(), date: this.date(), note: optionalText(this.note()) });
-    this.saving.set(false);
-    if (error) return this.error.set(error.message ?? "Failed to create transfer.");
-    this.saved.emit();
+    this.api.createTransfer({ fromWalletId: this.fromId(), toWalletId: this.toId(), amount: this.amount(), date: this.date(), note: optionalText(this.note()) }).pipe(finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => this.saved.emit(),
+      error: (error) => this.error.set(apiError(error).message),
+    });
   }
 }

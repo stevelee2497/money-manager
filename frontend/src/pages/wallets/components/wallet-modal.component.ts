@@ -1,8 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal, type OnInit } from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal, type OnInit } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { finalize, switchMap } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { IconPicker } from "../../../components/icon-picker.component";
 import { Modal, ModalActions } from "../../../components/modal.component";
 import { Api } from "../../../lib/api.service";
+import { apiError } from "../../../lib/http";
 import type { Wallet } from "../../../lib/types";
 import { DEFAULT_CURRENCY, optionalText } from "../utils/constants";
 
@@ -39,6 +42,7 @@ export class WalletModal implements OnInit {
   readonly saved = output();
 
   private readonly api = inject(Api);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly name = signal("");
   protected readonly initialBalance = signal<number | null>(0);
   protected readonly currency = signal(DEFAULT_CURRENCY);
@@ -55,24 +59,23 @@ export class WalletModal implements OnInit {
     this.icon.set(wallet.icon ?? "");
   }
 
-  private async send() {
+  private send() {
     const body = { name: this.name().trim(), icon: optionalText(this.icon()) };
     const currency = this.currency().trim();
     const wallet = this.wallet();
     if (!wallet) return this.api.createWallet({ ...body, initialBalance: Number(this.initialBalance()) || 0, currency });
-    const updated = await this.api.updateWallet(wallet.id, body);
-    if (updated.error || currency === wallet.currency) return updated;
-    return this.api.configureWallet(wallet.id, currency);
+    const updated = this.api.updateWallet(wallet.id, body);
+    return currency === wallet.currency ? updated : updated.pipe(switchMap(() => this.api.configureWallet(wallet.id, currency)));
   }
 
-  protected async save() {
+  protected save() {
     if (!this.name().trim()) return this.error.set("Name is required.");
     if (!this.currency().trim()) return this.error.set("Currency is required.");
     this.error.set(null);
     this.saving.set(true);
-    const { error } = await this.send();
-    this.saving.set(false);
-    if (error) return this.error.set(error.message ?? "Failed to save wallet.");
-    this.saved.emit();
+    this.send().pipe(finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => this.saved.emit(),
+      error: (error) => this.error.set(apiError(error).message),
+    });
   }
 }
