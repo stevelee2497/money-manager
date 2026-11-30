@@ -7,12 +7,12 @@ import { amount, isoDate, parseBody, required, transactionType } from "../../lib
 
 const createSchema = z.object({ walletId: required("WalletId"), amount, type: transactionType, date: isoDate("Date"), note: z.string().nullish(), categoryId: required("CategoryId") });
 
-const WALLET_EXISTS = "SELECT 1 AS x FROM wallets WHERE id = :id AND user_id = :userId";
+const WALLET_EXISTS = "SELECT 1 AS x FROM wallets WHERE id = @id AND user_id = @userId";
 
-const CATEGORY_USABLE = "SELECT 1 AS x FROM categories WHERE id = :id AND (is_system = 1 OR user_id = :userId)";
+const CATEGORY_USABLE = "SELECT 1 AS x FROM categories WHERE id = @id AND (is_system = 1 OR user_id = @userId)";
 
 const INSERT_TRANSACTION = `INSERT INTO transactions (id, user_id, wallet_id, category_id, amount, type, date, note, is_transfer, created_at)
-  VALUES (:id, :userId, :walletId, :categoryId, :amount, :type, :date, :note, 0, :createdAt)`;
+  VALUES (@id, @userId, @walletId, @categoryId, @amount, @type, @date, @note, 0, @createdAt)`;
 
 export const createTransaction = async (c: AppContext) => {
   const body = await parseBody(c, createSchema);

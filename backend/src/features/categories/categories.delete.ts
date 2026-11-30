@@ -4,11 +4,11 @@ import { ok } from "../../lib/json";
 import type { AppContext } from "../../lib/types";
 import type { CategoryRow } from "./index";
 
-const FIND_CATEGORY = "SELECT * FROM categories WHERE id = :id";
+const FIND_CATEGORY = "SELECT * FROM categories WHERE id = @id";
 
-const CATEGORY_IN_USE = "SELECT 1 AS x FROM transactions WHERE category_id = :id LIMIT 1";
+const CATEGORY_IN_USE = "SELECT 1 AS x FROM transactions WHERE category_id = @id LIMIT 1";
 
-const DELETE_CATEGORY = "DELETE FROM categories WHERE id = :id";
+const DELETE_CATEGORY = "DELETE FROM categories WHERE id = @id";
 
 /** Loads a category the user may modify: 404 if missing, 403 if system, 404 if owned by someone else. */
 const findEditable = async (db: D1Database, id: string, userId: string) => {

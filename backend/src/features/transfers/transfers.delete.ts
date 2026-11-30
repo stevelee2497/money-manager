@@ -4,11 +4,11 @@ import { ok } from "../../lib/json";
 import type { AppContext } from "../../lib/types";
 import type { TransferRow } from "./index";
 
-const FIND_TRANSFER = "SELECT from_transaction_id, to_transaction_id FROM transfers WHERE id = :id AND user_id = :userId";
+const FIND_TRANSFER = "SELECT from_transaction_id, to_transaction_id FROM transfers WHERE id = @id AND user_id = @userId";
 
-const DELETE_LEGS = "DELETE FROM transactions WHERE id IN (:fromTransactionId, :toTransactionId)";
+const DELETE_LEGS = "DELETE FROM transactions WHERE id IN (@fromTransactionId, @toTransactionId)";
 
-const DELETE_TRANSFER = "DELETE FROM transfers WHERE id = :id";
+const DELETE_TRANSFER = "DELETE FROM transfers WHERE id = @id";
 
 export const deleteTransfer = async (c: AppContext) => {
   const id = c.req.param("id")!;

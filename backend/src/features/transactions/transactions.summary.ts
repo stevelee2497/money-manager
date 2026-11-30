@@ -8,11 +8,11 @@ const summarySchema = z.object({ walletIds: z.array(z.string()).optional(), date
 
 const SUMMARY = `SELECT t.category_id, c.name AS category_name, t.type, SUM(t.amount) AS total
   FROM transactions t LEFT JOIN categories c ON c.id = t.category_id
-  WHERE t.user_id = :userId
+  WHERE t.user_id = @userId
     AND t.is_transfer = 0
-    AND (:walletCount = 0 OR t.wallet_id IN (:walletIds))
-    AND (:dateFrom IS NULL OR t.date >= :dateFrom)
-    AND (:dateTo IS NULL OR t.date <= :dateTo)
+    AND (@walletCount = 0 OR t.wallet_id IN (@walletIds))
+    AND (@dateFrom IS NULL OR t.date >= @dateFrom)
+    AND (@dateTo IS NULL OR t.date <= @dateTo)
   GROUP BY t.category_id, c.name, t.type`;
 
 export const summarizeTransactions = async (c: AppContext) => {

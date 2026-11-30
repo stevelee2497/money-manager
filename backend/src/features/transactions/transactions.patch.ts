@@ -8,15 +8,15 @@ import type { TxRow } from "./index";
 
 const updateSchema = z.object({ walletId: required("WalletId").nullish(), amount: amount.nullish(), type: transactionType.nullish(), date: isoDate("Date").nullish(), note: z.string().nullish(), categoryId: required("CategoryId").nullish() });
 
-const FIND_TRANSACTION = "SELECT wallet_id, category_id, amount, type, date, note, is_transfer FROM transactions WHERE id = :id AND user_id = :userId";
+const FIND_TRANSACTION = "SELECT wallet_id, category_id, amount, type, date, note, is_transfer FROM transactions WHERE id = @id AND user_id = @userId";
 
-const WALLET_EXISTS = "SELECT 1 AS x FROM wallets WHERE id = :id AND user_id = :userId";
+const WALLET_EXISTS = "SELECT 1 AS x FROM wallets WHERE id = @id AND user_id = @userId";
 
-const CATEGORY_USABLE = "SELECT 1 AS x FROM categories WHERE id = :id AND (is_system = 1 OR user_id = :userId)";
+const CATEGORY_USABLE = "SELECT 1 AS x FROM categories WHERE id = @id AND (is_system = 1 OR user_id = @userId)";
 
 const UPDATE_TRANSACTION = `UPDATE transactions
-  SET wallet_id = :walletId, category_id = :categoryId, amount = :amount, type = :type, date = :date, note = :note, updated_at = :updatedAt
-  WHERE id = :id`;
+  SET wallet_id = @walletId, category_id = @categoryId, amount = @amount, type = @type, date = @date, note = @note, updated_at = @updatedAt
+  WHERE id = @id`;
 
 export const updateTransaction = async (c: AppContext) => {
   const id = idParam(c);
