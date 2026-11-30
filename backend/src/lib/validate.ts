@@ -34,13 +34,20 @@ export const parseBody = async <T extends z.ZodType>(c: AppContext, schema: T): 
   return parse(schema, trim(body));
 };
 
-/** Query string to object. Keys in `arrayKeys` collect repeated values; empty values are ignored. */
-export const parseQuery = <T extends z.ZodType>(c: AppContext, schema: T, arrayKeys: string[] = []): z.output<T> => {
+// Unwraps optional/default/nullable wrappers to see whether the field is a z.array.
+const isArrayField = (field: z.ZodType | undefined): boolean => {
+  let def = field?._zod.def as { type: string; innerType?: z.ZodType } | undefined;
+  while (def?.innerType) def = def.innerType._zod.def as typeof def;
+  return def?.type === "array";
+};
+
+/** Query string to object. Schema keys that are arrays collect repeated values; empty values are ignored. */
+export const parseQuery = <T extends z.ZodObject>(c: AppContext, schema: T): z.output<T> => {
   const params = new URL(c.req.url).searchParams;
   const data: Record<string, unknown> = {};
   for (const key of new Set(params.keys())) {
     const values = params.getAll(key).map((v) => v.trim()).filter(Boolean);
-    if (values.length) data[key] = arrayKeys.includes(key) ? values : values[0];
+    if (values.length) data[key] = isArrayField(schema.shape[key]) ? values : values[0];
   }
   return parse(schema, data);
 };

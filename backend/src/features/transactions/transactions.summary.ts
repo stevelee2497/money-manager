@@ -17,7 +17,7 @@ const SUMMARY = `
   GROUP BY t.category_id, c.name, t.type`;
 
 export const summarizeHandler = async (c: AppContext) => {
-  const q = parseQuery(c, summarySchema, ["walletIds"]);
+  const q = parseQuery(c, summarySchema);
   const rows = await all<{ category_id: string | null; category_name: string | null; type: string; total: number }>(c.env.DB, SUMMARY, { userId: c.get("userId"), walletCount: q.walletIds?.length ?? 0, walletIds: q.walletIds, dateFrom: q.dateFrom || null, dateTo: q.dateTo || null });
   const sum = (type: string) => rows.filter((r) => r.type === type).reduce((s, r) => s + r.total, 0);
   const [totalIncome, totalExpense] = [sum("Income"), sum("Expense")];

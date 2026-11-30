@@ -42,7 +42,7 @@ const LIST = `
   LIMIT @limit OFFSET @offset`;
 
 export const listHandler = async (c: AppContext) => {
-  const q = parseQuery(c, listSchema, ["walletIds", "categoryIds"]);
+  const q = parseQuery(c, listSchema);
   const params = {
     userId: c.get("userId"),
     walletCount: q.walletIds?.length ?? 0, walletIds: q.walletIds,
