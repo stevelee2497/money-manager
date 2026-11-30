@@ -41,7 +41,8 @@ specs/     prd-001-...md  prd-002-...md  (next free number for new PRDs)
 - **Validation**: `parseBody` / `parseQuery` with zod. Strings are trimmed, query keys listed in `arrayKeys` accept repeats. The nil GUID in a route id is a 400 (`idParam`).
 - **Partial updates** use null-coalescing: `body.name ?? existing.name`.
 - **Multi-row writes use `DB.batch([...])`** so they are atomic (transfers, wallet delete). Never two separate `run` calls for one logical change.
-- **SQL params are named `@name`** (e.g. `@userId`, `@walletCount`), bound through `lib/db.ts`. Never `:name`, `?` or string-built SQL.
+- **SQL params are named `@name`** (e.g. `@userId`, `@walletCount`), bound through `lib/db.ts`. Never `:name`, `?` or string-built SQL. Multi-line queries start on a new line after the opening backtick, so the first keyword aligns with the rest (`` `\n  INSERT INTO ...\n  VALUES ... ` ``).
+- **Each `features/<resource>/<resource>.<action>.ts` exports one handler named `<verb>Handler`** (no resource noun, e.g. `summarizeHandler`). `index.ts` imports the handlers by name and registers them on the routes. No exported request/response types for now.
 - JSON is camelCase with nulls omitted (`ok(c, data)`); columns are snake_case. Dates are `yyyy-MM-dd` text. Enums are strings (`Income`, `Expense`, ...).
 - Schema changes are new numbered files in `migrations/`; never edit an applied migration.
 - Config goes in `wrangler.jsonc` vars (and `env.d.ts`), secrets in `.dev.vars` / `wrangler secret`. Never commit secrets.

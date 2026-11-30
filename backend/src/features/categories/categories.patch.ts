@@ -21,7 +21,7 @@ const findEditable = async (db: D1Database, id: string, userId: string) => {
   return category;
 };
 
-export const updateCategory = async (c: AppContext) => {
+export const updateHandler = async (c: AppContext) => {
   const id = idParam(c);
   const body = await parseBody(c, updateSchema);
   const category = await findEditable(c.env.DB, id, c.get("userId"));

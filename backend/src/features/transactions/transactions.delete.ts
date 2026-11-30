@@ -8,7 +8,7 @@ const FIND_TRANSACTION = "SELECT is_transfer FROM transactions WHERE id = @id AN
 
 const DELETE_TRANSACTION = "DELETE FROM transactions WHERE id = @id";
 
-export const deleteTransaction = async (c: AppContext) => {
+export const deleteHandler = async (c: AppContext) => {
   const id = c.req.param("id")!;
   const tx = await first<Pick<TxRow, "is_transfer">>(c.env.DB, FIND_TRANSACTION, { id, userId: c.get("userId") });
   if (!tx) throw notFound();

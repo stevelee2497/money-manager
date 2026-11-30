@@ -9,13 +9,15 @@ const createSchema = z.object({ fromWalletId: required("FromWalletId"), toWallet
 
 const WALLET_EXISTS = "SELECT 1 AS x FROM wallets WHERE id = @id AND user_id = @userId";
 
-const INSERT_LEG = `INSERT INTO transactions (id, user_id, wallet_id, amount, type, date, note, is_transfer, created_at)
+const INSERT_LEG = `
+  INSERT INTO transactions (id, user_id, wallet_id, amount, type, date, note, is_transfer, created_at)
   VALUES (@id, @userId, @walletId, @amount, @type, @date, @note, 1, @createdAt)`;
 
-const INSERT_TRANSFER = `INSERT INTO transfers (id, user_id, from_wallet_id, to_wallet_id, from_transaction_id, to_transaction_id, amount, date, note, created_at)
+const INSERT_TRANSFER = `
+  INSERT INTO transfers (id, user_id, from_wallet_id, to_wallet_id, from_transaction_id, to_transaction_id, amount, date, note, created_at)
   VALUES (@id, @userId, @fromWalletId, @toWalletId, @fromTransactionId, @toTransactionId, @amount, @date, @note, @createdAt)`;
 
-export const createTransfer = async (c: AppContext) => {
+export const createHandler = async (c: AppContext) => {
   const body = await parseBody(c, createSchema);
   const userId = c.get("userId");
   if (body.fromWalletId === body.toWalletId) throw fieldError("toWalletId", "Source and destination wallets must be different.");

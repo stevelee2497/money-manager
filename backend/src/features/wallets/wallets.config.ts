@@ -11,7 +11,7 @@ const WALLET_EXISTS = "SELECT 1 AS x FROM wallets WHERE id = @id AND user_id = @
 
 const UPDATE_CURRENCY = "UPDATE wallets SET currency = @currency, updated_at = @updatedAt WHERE id = @id";
 
-export const configureWallet = async (c: AppContext) => {
+export const configureHandler = async (c: AppContext) => {
   const id = idParam(c);
   const body = await parseBody(c, configSchema);
   if (!(await first(c.env.DB, WALLET_EXISTS, { id, userId: c.get("userId") }))) throw notFound();

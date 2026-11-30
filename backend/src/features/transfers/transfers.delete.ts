@@ -10,7 +10,7 @@ const DELETE_LEGS = "DELETE FROM transactions WHERE id IN (@fromTransactionId, @
 
 const DELETE_TRANSFER = "DELETE FROM transfers WHERE id = @id";
 
-export const deleteTransfer = async (c: AppContext) => {
+export const deleteHandler = async (c: AppContext) => {
   const id = c.req.param("id")!;
   const transfer = await first<Pick<TransferRow, "from_transaction_id" | "to_transaction_id">>(c.env.DB, FIND_TRANSFER, { id, userId: c.get("userId") });
   if (!transfer) throw notFound();

@@ -9,7 +9,8 @@ const toTransaction = (t: TxRow) => ({ id: t.id, amount: t.amount, type: t.type,
 
 const listSchema = paging(["Date", "Amount", "Type"], "Date").extend({ walletIds: z.array(z.string()).optional(), categoryIds: z.array(z.string()).optional(), type: transactionType.optional(), dateFrom: isoDate("DateFrom").optional(), dateTo: isoDate("DateTo").optional(), exclude: z.enum(["Transfer"]).optional() });
 
-const COUNT = `SELECT COUNT(*) AS n FROM transactions t
+const COUNT = `
+  SELECT COUNT(*) AS n FROM transactions t
   WHERE t.user_id = @userId
     AND (@walletCount = 0 OR t.wallet_id IN (@walletIds))
     AND (@categoryCount = 0 OR t.category_id IN (@categoryIds))
@@ -18,7 +19,8 @@ const COUNT = `SELECT COUNT(*) AS n FROM transactions t
     AND (@dateTo IS NULL OR t.date <= @dateTo)
     AND (@excludeTransfers = 0 OR t.is_transfer = 0)`;
 
-const LIST = `SELECT t.id, t.amount, t.type, t.date, t.note, t.wallet_id, w.name AS wallet_name, t.category_id, c.name AS category_name, t.is_transfer
+const LIST = `
+  SELECT t.id, t.amount, t.type, t.date, t.note, t.wallet_id, w.name AS wallet_name, t.category_id, c.name AS category_name, t.is_transfer
   FROM transactions t JOIN wallets w ON w.id = t.wallet_id LEFT JOIN categories c ON c.id = t.category_id
   WHERE t.user_id = @userId
     AND (@walletCount = 0 OR t.wallet_id IN (@walletIds))
@@ -39,7 +41,7 @@ const LIST = `SELECT t.id, t.amount, t.type, t.date, t.note, t.wallet_id, w.name
     t.id
   LIMIT @limit OFFSET @offset`;
 
-export const listTransactions = async (c: AppContext) => {
+export const listHandler = async (c: AppContext) => {
   const q = parseQuery(c, listSchema, ["walletIds", "categoryIds"]);
   const params = {
     userId: c.get("userId"),

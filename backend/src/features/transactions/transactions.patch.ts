@@ -14,11 +14,12 @@ const WALLET_EXISTS = "SELECT 1 AS x FROM wallets WHERE id = @id AND user_id = @
 
 const CATEGORY_USABLE = "SELECT 1 AS x FROM categories WHERE id = @id AND (is_system = 1 OR user_id = @userId)";
 
-const UPDATE_TRANSACTION = `UPDATE transactions
+const UPDATE_TRANSACTION = `
+  UPDATE transactions
   SET wallet_id = @walletId, category_id = @categoryId, amount = @amount, type = @type, date = @date, note = @note, updated_at = @updatedAt
   WHERE id = @id`;
 
-export const updateTransaction = async (c: AppContext) => {
+export const updateHandler = async (c: AppContext) => {
   const id = idParam(c);
   const body = await parseBody(c, updateSchema);
   const userId = c.get("userId");
