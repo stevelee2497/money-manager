@@ -10,7 +10,8 @@ const updateSchema = z.object({ value: required("Value").nullish(), name: requir
 
 const FIND_ICON = "SELECT * FROM icons WHERE id = @id";
 
-const UPDATE_ICON = `UPDATE icons
+const UPDATE_ICON = `
+  UPDATE icons
   SET value = @value, name = @name, grp = @group, sort_order = @sortOrder, updated_at = @updatedAt
   WHERE id = @id`;
 
@@ -23,7 +24,7 @@ const findEditable = async (db: D1Database, id: string, userId: string) => {
   return icon;
 };
 
-export const updateIcon = async (c: AppContext) => {
+export const updateHandler = async (c: AppContext) => {
   const id = idParam(c);
   const body = await parseBody(c, updateSchema);
   const icon = await findEditable(c.env.DB, id, c.get("userId"));

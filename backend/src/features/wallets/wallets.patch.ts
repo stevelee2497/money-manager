@@ -12,7 +12,7 @@ const FIND_WALLET = "SELECT name, icon FROM wallets WHERE id = @id AND user_id =
 
 const UPDATE_WALLET = "UPDATE wallets SET name = @name, icon = @icon, updated_at = @updatedAt WHERE id = @id";
 
-export const updateWallet = async (c: AppContext) => {
+export const updateHandler = async (c: AppContext) => {
   const id = idParam(c);
   const body = await parseBody(c, updateSchema);
   const wallet = await first<Pick<WalletRow, "name" | "icon">>(c.env.DB, FIND_WALLET, { id, userId: c.get("userId") });

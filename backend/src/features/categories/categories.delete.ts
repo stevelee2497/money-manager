@@ -19,7 +19,7 @@ const findEditable = async (db: D1Database, id: string, userId: string) => {
   return category;
 };
 
-export const deleteCategory = async (c: AppContext) => {
+export const deleteHandler = async (c: AppContext) => {
   const id = c.req.param("id")!;
   await findEditable(c.env.DB, id, c.get("userId"));
   if (await first(c.env.DB, CATEGORY_IN_USE, { id })) throw badRequest("Category is in use by transactions.");

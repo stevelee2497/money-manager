@@ -6,7 +6,7 @@ import type { AppContext } from "../../lib/types";
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const CONTENT_TYPES: Record<string, string> = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".gif": "image/gif", ".webp": "image/webp", ".svg": "image/svg+xml" };
 
-export const uploadIcon = async (c: AppContext) => {
+export const uploadHandler = async (c: AppContext) => {
   const form = await c.req.formData().catch(() => undefined);
   const file = form?.get("file");
   if (!(file instanceof File)) throw fieldError("file", "File is required.");

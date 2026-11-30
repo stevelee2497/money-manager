@@ -17,7 +17,7 @@ const findEditable = async (db: D1Database, id: string, userId: string) => {
   return icon;
 };
 
-export const deleteIcon = async (c: AppContext) => {
+export const deleteHandler = async (c: AppContext) => {
   const id = c.req.param("id")!;
   await findEditable(c.env.DB, id, c.get("userId"));
   await run(c.env.DB, DELETE_ICON, { id });
