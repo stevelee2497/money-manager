@@ -17,12 +17,10 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { browserName: "chromium" } }],
   webServer: [
     {
-      // Fresh local D1/R2 on every run. AUTH0_JWKS makes the backend trust the tokens minted in auth.ts; the other vars
-      // are pinned so a developer's .dev.vars cannot change them. --local-upstream keeps the route's custom domain out of request URLs.
-      command: `rm -rf ${STATE_DIR} && npx wrangler d1 migrations apply jupiter-wallet-db --local --persist-to ${STATE_DIR} && npx wrangler dev --port ${API_PORT} --persist-to ${STATE_DIR} --local-upstream localhost:${API_PORT} --var "AUTH0_JWKS:$E2E_JWKS" AUTH0_DOMAIN:${environment.auth0Domain} AUTH0_AUDIENCE:${environment.auth0Audience} ALLOWED_ORIGINS:${WEB_URL}`,
+      command: "node ../e2e/api-server.mjs",
       cwd: "../backend",
       port: API_PORT,
-      env: { E2E_JWKS: jwks() },
+      env: { E2E_STATE_DIR: STATE_DIR, E2E_API_PORT: API_PORT, E2E_JWKS: jwks(), E2E_AUTH0_DOMAIN: environment.auth0Domain, E2E_AUTH0_AUDIENCE: environment.auth0Audience, E2E_WEB_URL: WEB_URL },
       reuseExistingServer: false,
       timeout: 120_000,
     },

@@ -1,9 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal, type OnInit } from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal, type OnInit } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { finalize } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { CurrencyInput } from "../../../components/currency-input.component";
 import { Modal, ModalActions } from "../../../components/modal.component";
 import { SelectInput, type SelectOption } from "../../../components/select-input.component";
 import { Api } from "../../../lib/api.service";
+import { apiError } from "../../../lib/http";
 import { todayIso } from "../../../lib/format";
 import type { Category, Transaction, TransactionType, Wallet } from "../../../lib/types";
 import { TRANSACTION_TYPE, optionalText, walletOption } from "../utils/constants";
@@ -63,6 +66,7 @@ export class TransactionModal implements OnInit {
   readonly delete = output<Transaction>();
 
   private readonly api = inject(Api);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly typeOptions = TYPE_OPTIONS;
   protected readonly amount = signal(0);
   protected readonly type = signal<TransactionType>(TRANSACTION_TYPE.expense);
@@ -104,16 +108,17 @@ export class TransactionModal implements OnInit {
     return null;
   }
 
-  protected async save() {
+  protected save() {
     const invalid = this.validate();
     this.error.set(invalid);
     if (invalid) return;
     this.saving.set(true);
     const body = { walletId: this.walletId(), amount: this.amount(), type: this.type(), date: this.date(), note: optionalText(this.note()), categoryId: this.categoryId() };
     const transaction = this.transaction();
-    const { error } = transaction ? await this.api.updateTransaction(transaction.id, body) : await this.api.createTransaction(body);
-    this.saving.set(false);
-    if (error) return this.error.set(error.message ?? "Failed to save transaction.");
-    this.saved.emit();
+    const request = transaction ? this.api.updateTransaction(transaction.id, body) : this.api.createTransaction(body);
+    request.pipe(finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => this.saved.emit(),
+      error: (error) => this.error.set(apiError(error).message),
+    });
   }
 }

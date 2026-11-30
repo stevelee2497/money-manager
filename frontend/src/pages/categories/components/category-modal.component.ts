@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal, type OnInit } from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal, type OnInit } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { EMPTY, catchError, finalize } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { IconPicker } from "../../../components/icon-picker.component";
 import { Modal, ModalActions } from "../../../components/modal.component";
@@ -38,6 +40,7 @@ export class CategoryModal implements OnInit {
   readonly saved = output();
 
   private readonly api = inject(Api);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly typeOptions = TYPE_OPTIONS;
   protected readonly name = signal("");
   protected readonly type = signal<string>(DEFAULT_TYPE);
@@ -52,15 +55,14 @@ export class CategoryModal implements OnInit {
     this.icon.set(category?.icon ?? "");
   }
 
-  protected async save() {
+  protected save() {
     const name = this.name().trim();
     if (!name) return this.error.set("Name is required.");
     this.error.set(null);
     this.saving.set(true);
     const icon = this.icon().trim() || undefined;
     const category = this.category();
-    const { error } = category ? await this.api.updateCategory(category.id, { name, icon }) : await this.api.createCategory({ name, type: this.type(), icon });
-    this.saving.set(false);
-    if (!error) this.saved.emit();
+    const request = category ? this.api.updateCategory(category.id, { name, icon }) : this.api.createCategory({ name, type: this.type(), icon });
+    request.pipe(catchError(() => EMPTY), finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe(() => this.saved.emit());
   }
 }

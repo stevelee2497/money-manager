@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, type OnInit, inject, input, model, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, type OnInit, inject, input, model, signal } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { EMPTY, catchError } from "rxjs";
 import { Api } from "../lib/api.service";
 import type { IconItem } from "../lib/types";
 import { Icon } from "./icon.component";
@@ -29,11 +31,13 @@ export class IconPicker implements OnInit {
   readonly value = model("");
 
   private readonly api = inject(Api);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly icons = signal<IconItem[] | null>(null);
 
-  async ngOnInit() {
-    const { data } = await this.api.getIcons(this.group());
-    this.icons.set(data ?? []);
-    if (!this.value() && data?.length) this.value.set(data[0].value);
+  ngOnInit() {
+    this.api.getIcons(this.group()).pipe(catchError(() => EMPTY), takeUntilDestroyed(this.destroyRef)).subscribe((icons) => {
+      this.icons.set(icons);
+      if (!this.value() && icons.length) this.value.set(icons[0].value);
+    });
   }
 }
