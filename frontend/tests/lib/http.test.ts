@@ -4,10 +4,10 @@ import { TestBed } from "@angular/core/testing";
 import { AuthService } from "@auth0/auth0-angular";
 import { of, throwError } from "rxjs";
 import { describe, expect, it, vi } from "vitest";
-import { environment } from "../environments/environment";
-import { Api } from "./api.service";
-import { authInterceptor, baseUrlInterceptor, errorInterceptor } from "./http";
-import { ToastService } from "./toast.service";
+import { environment } from "../../src/environments/environment";
+import { Api } from "../../src/lib/api.service";
+import { authInterceptor, baseUrlInterceptor, errorInterceptor } from "../../src/lib/http";
+import { ToastService } from "../../src/lib/toast.service";
 
 const setup = (auth: Partial<AuthService> = { getAccessTokenSilently: () => of("token-1") } as Partial<AuthService>) => {
   TestBed.configureTestingModule({

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectMode } from "./icon-modal.component";
+import { detectMode } from "../../../src/pages/categories/components/icon-modal.component";
 
 describe("detectMode", () => {
   it("detects svg, image and emoji values", () => {

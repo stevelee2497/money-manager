@@ -1,7 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { inputBinding } from "@angular/core";
 import { describe, expect, it } from "vitest";
-import { Icon } from "./icon.component";
+import { Icon } from "../../src/components/icon.component";
 
 const render = (value: string | null | undefined, fallback?: string) => {
   const fixture = TestBed.createComponent(Icon, { bindings: [inputBinding("value", () => value), inputBinding("fallback", () => fallback)] });
