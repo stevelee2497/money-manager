@@ -38,7 +38,7 @@ specs/     prd-001-...md  prd-002-...md  (next free number for new PRDs)
 - One file per resource in `src/features/` exporting a Hono router: zod schema, SQL and handlers together. Mounted in `src/index.ts`; everything under `/api` goes through `requireAuth` except `GET /api/icons/files/:key`.
 - **Owner scoping on every query**: filter by `user_id = c.get("userId")` (the Auth0 `sub`). A row that isn't yours is a 404, never a 403. Exceptions: system rows (`is_system = 1`) are visible to all but immutable (403).
 - **Errors**: throw `notFound()`, `forbidden()`, `badRequest()`, `fieldError(field, msg)` from `lib/errors.ts`. The body shape is `{ traceId, code, message, errors }`. Don't invent new shapes.
-- **Validation**: `parseBody` / `parseQuery` with zod. Strings are trimmed, query keys listed in `arrayKeys` accept repeats. The nil GUID in a route id is a 400 (`idParam`).
+- **Validation**: `parseBody` / `parseQuery` with zod. Strings are trimmed, query keys declared as `z.array` in the schema accept repeats. The nil GUID in a route id is a 400 (`idParam`).
 - **Partial updates** use null-coalescing: `body.name ?? existing.name`.
 - **Multi-row writes use `DB.batch([...])`** so they are atomic (transfers, wallet delete). Never two separate `run` calls for one logical change.
 - **SQL params are named `@name`** (e.g. `@userId`, `@walletCount`), bound through `lib/db.ts`. Never `:name`, `?` or string-built SQL. Multi-line queries start on a new line after the opening backtick, so the first keyword aligns with the rest (`` `\n  INSERT INTO ...\n  VALUES ... ` ``).
