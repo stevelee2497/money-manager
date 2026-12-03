@@ -14,9 +14,9 @@ import { ADD_PATH, DELETE_PATH, EDIT_PATH, LOCK_PATH } from "./utils/paths";
 
 const DEFAULT_ICON = "🏷️";
 
-const SECTIONS: { type: TransactionType; title: string; empty: string; badge: string; circle: string }[] = [
-  { type: "Income", title: "Income Categories", empty: "No income categories yet.", badge: "badge-green", circle: "bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400" },
-  { type: "Expense", title: "Expense Categories", empty: "No expense categories yet.", badge: "badge-red", circle: "bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400" },
+const SECTIONS: { type: TransactionType; title: string; empty: string; badge: string }[] = [
+  { type: "Income", title: "Income Categories", empty: "No income categories yet.", badge: "badge-green" },
+  { type: "Expense", title: "Expense Categories", empty: "No expense categories yet.", badge: "badge-red" },
 ];
 
 @Component({
