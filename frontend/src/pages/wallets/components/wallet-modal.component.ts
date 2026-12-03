@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal, type OnInit } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { finalize, switchMap } from "rxjs";
+import { finalize, map, of, switchMap } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { IconPicker } from "../../../components/icon-picker.component";
 import { Modal, ModalActions } from "../../../components/modal.component";
@@ -32,6 +32,10 @@ import { DEFAULT_CURRENCY, optionalText } from "../utils/constants";
         <label class="form-label">Icon</label>
         <app-icon-picker group="Wallet" [(value)]="icon" />
       </div>
+      <div>
+        <label class="form-label">New icon</label>
+        <input class="form-input" [(ngModel)]="emoji" placeholder="e.g. 🍔" />
+      </div>
       <app-modal-actions [saving]="saving()" (cancel)="close.emit()" (save)="save()" />
     </app-modal>
   `,
@@ -47,6 +51,7 @@ export class WalletModal implements OnInit {
   protected readonly initialBalance = signal<number | null>(0);
   protected readonly currency = signal(DEFAULT_CURRENCY);
   protected readonly icon = signal("");
+  protected readonly emoji = signal("");
   protected readonly error = signal<string | null>(null);
   protected readonly saving = signal(false);
 
@@ -59,8 +64,8 @@ export class WalletModal implements OnInit {
     this.icon.set(wallet.icon ?? "");
   }
 
-  private send() {
-    const body = { name: this.name().trim(), icon: optionalText(this.icon()) };
+  private send(icon: string) {
+    const body = { name: this.name().trim(), icon: optionalText(icon) };
     const currency = this.currency().trim();
     const wallet = this.wallet();
     if (!wallet) return this.api.createWallet({ ...body, initialBalance: Number(this.initialBalance()) || 0, currency });
@@ -73,7 +78,9 @@ export class WalletModal implements OnInit {
     if (!this.currency().trim()) return this.error.set("Currency is required.");
     this.error.set(null);
     this.saving.set(true);
-    this.send().pipe(finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({
+    const emoji = this.emoji().trim();
+    const icon$ = emoji ? this.api.createIcon({ value: emoji, name: this.name().trim(), group: "General", sortOrder: 0 }).pipe(map(() => emoji)) : of(this.icon());
+    icon$.pipe(switchMap((icon) => this.send(icon)), finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => this.saved.emit(),
       error: (error) => this.error.set(apiError(error).message),
     });
