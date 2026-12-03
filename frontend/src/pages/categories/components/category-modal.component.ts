@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal, type OnInit } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { EMPTY, catchError, finalize } from "rxjs";
+import { EMPTY, catchError, finalize, map, of, switchMap } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { IconPicker } from "../../../components/icon-picker.component";
 import { Modal, ModalActions } from "../../../components/modal.component";
@@ -30,6 +30,10 @@ const DEFAULT_TYPE: TransactionType = "Expense";
         <label class="form-label">Icon</label>
         <app-icon-picker group="Category" [(value)]="icon" />
       </div>
+      <div>
+        <label class="form-label">New icon</label>
+        <input [(ngModel)]="emoji" class="form-input" placeholder="e.g. 🍔" />
+      </div>
       <app-modal-actions [saving]="saving()" (cancel)="close.emit()" (save)="save()" />
     </app-modal>
   `,
@@ -45,6 +49,7 @@ export class CategoryModal implements OnInit {
   protected readonly name = signal("");
   protected readonly type = signal<string>(DEFAULT_TYPE);
   protected readonly icon = signal("");
+  protected readonly emoji = signal("");
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -60,9 +65,12 @@ export class CategoryModal implements OnInit {
     if (!name) return this.error.set("Name is required.");
     this.error.set(null);
     this.saving.set(true);
-    const icon = this.icon().trim() || undefined;
+    const emoji = this.emoji().trim();
+    const icon$ = emoji ? this.api.createIcon({ value: emoji, name, group: "General", sortOrder: 0 }).pipe(map(() => emoji)) : of(this.icon().trim() || undefined);
     const category = this.category();
-    const request = category ? this.api.updateCategory(category.id, { name, icon }) : this.api.createCategory({ name, type: this.type(), icon });
-    request.pipe(catchError(() => EMPTY), finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe(() => this.saved.emit());
+    icon$.pipe(
+      switchMap((icon) => (category ? this.api.updateCategory(category.id, { name, icon }) : this.api.createCategory({ name, type: this.type(), icon }))),
+      catchError(() => EMPTY), finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() => this.saved.emit());
   }
 }

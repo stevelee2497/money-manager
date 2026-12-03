@@ -74,4 +74,25 @@ test.describe("categories", () => {
     await modal(page).getByRole("button", { name: "Save" }).click();
     await expect(page.locator("div.cursor-pointer", { hasText: "Pet Care" })).toContainText("-45");
   });
+
+  test("E2E-CATEGORIES-008: a new emoji icon is created and used by a new category and an edited one", async ({ page, create }) => {
+    await create("/categories", { name: "Hobbies", type: "Expense" });
+    await page.goto("/categories");
+    await page.getByRole("button", { name: "Add Category" }).click();
+    await modal(page).getByPlaceholder("Category name").fill("Pet Care");
+    await modal(page).getByPlaceholder("e.g. 🍔").fill("🐶");
+    await modal(page).getByRole("button", { name: "Save" }).click();
+    await expect(categoryRow(page, "Pet Care", section(page, "Expense Categories"))).toContainText("🐶");
+
+    const hobbies = categoryRow(page, "Hobbies");
+    await hobbies.hover();
+    await hobbies.getByTitle("Edit category").click();
+    await modal(page).getByPlaceholder("e.g. 🍔").fill("🎨");
+    await modal(page).getByRole("button", { name: "Save" }).click();
+    await expect(categoryRow(page, "Hobbies")).toContainText("🎨");
+
+    await page.getByRole("button", { name: "Add Category" }).click();
+    await expect(modal(page).getByTitle("Pet Care")).toContainText("🐶");
+    await expect(modal(page).getByTitle("Hobbies")).toContainText("🎨");
+  });
 });

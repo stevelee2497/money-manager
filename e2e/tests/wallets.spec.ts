@@ -101,4 +101,22 @@ base.describe("data isolation", () => {
     await ownerContext.close();
     await strangerContext.close();
   });
+
+  test("E2E-WALLETS-009: a new emoji icon is created and used by a new wallet and an edited one", async ({ page, create }) => {
+    await create("/wallets", { name: "Old Name", initialBalance: 0, currency: "USD" });
+    await page.goto("/");
+    await page.getByText("Add Wallet").click();
+    await modal(page).getByPlaceholder("e.g. Main Account").fill("Travel Fund");
+    await modal(page).getByPlaceholder("e.g. 🍔").fill("✈️");
+    await modal(page).getByRole("button", { name: "Save" }).click();
+    await expect(walletCard(page, "Travel Fund")).toContainText("✈️");
+
+    await walletCard(page, "Old Name").getByTitle("Edit").click();
+    await modal(page).getByPlaceholder("e.g. 🍔").fill("🎁");
+    await modal(page).getByRole("button", { name: "Save" }).click();
+    await expect(walletCard(page, "Old Name")).toContainText("🎁");
+
+    await page.getByText("Add Wallet").click();
+    await expect(modal(page).getByTitle("Travel Fund")).toContainText("✈️");
+  });
 });

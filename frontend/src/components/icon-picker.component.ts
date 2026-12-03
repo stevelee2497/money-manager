@@ -36,8 +36,9 @@ export class IconPicker implements OnInit {
 
   ngOnInit() {
     this.api.getIcons(this.group()).pipe(catchError(() => EMPTY), takeUntilDestroyed(this.destroyRef)).subscribe((icons) => {
-      this.icons.set(icons);
-      if (!this.value() && icons.length) this.value.set(icons[0].value);
+      const unique = icons.filter((icon, i) => icons.findIndex((other) => other.value === icon.value) === i);
+      this.icons.set(unique);
+      if (!this.value() && unique.length) this.value.set(unique[0].value);
     });
   }
 }
