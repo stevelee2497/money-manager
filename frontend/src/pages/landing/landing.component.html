@@ -9,18 +9,18 @@
 
   <main>
     <section class="px-4 py-12 md:py-24 text-center max-w-3xl mx-auto">
-      <h1 class="text-3xl md:text-5xl font-bold tracking-tight">Know where your money goes</h1>
-      <p class="mt-4 md:mt-6 text-base md:text-lg text-gray-600 dark:text-gray-400">
+      <h1 class="landing-reveal text-3xl md:text-5xl font-bold tracking-tight">Know where your money goes</h1>
+      <p class="landing-reveal [--i:2] mt-4 md:mt-6 text-base md:text-lg text-gray-600 dark:text-gray-400">
         Jupiter Wallet is a simple wallet and transaction manager. Track balances across wallets, record income and expenses, and keep everything organised by category.
       </p>
-      <button (click)="signIn()" class="btn-primary mt-8">Get started</button>
+      <button (click)="signIn()" class="landing-reveal [--i:4] btn-primary mt-8">Get started</button>
     </section>
 
     <section class="px-4 pb-12 md:pb-20 max-w-5xl mx-auto" aria-labelledby="features-heading">
       <h2 id="features-heading" class="text-xl md:text-2xl font-semibold text-center mb-6 md:mb-8">Features</h2>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        @for (feature of features; track feature.title) {
-          <article class="card p-5">
+        @for (feature of features; track feature.title; let i = $index) {
+          <article class="card p-5 landing-reveal landing-lift" [style.--i]="i + 5">
             <div class="flex items-center justify-center w-10 h-10 rounded-md bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400">
               <app-glyph [d]="feature.icon" size="w-5 h-5" />
             </div>
@@ -35,7 +35,7 @@
       <h2 id="showcase-heading" class="text-xl md:text-2xl font-semibold text-center mb-6 md:mb-8">See it in action</h2>
       <div class="grid gap-6 md:grid-cols-2">
         @for (item of showcase; track item.title) {
-          <figure class="card p-4 flex flex-col gap-3" [class]="item.wide ? 'md:col-span-2' : ''">
+          <figure class="card p-4 flex flex-col gap-3 landing-lift" [class]="item.wide ? 'md:col-span-2' : ''">
             <div class="rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-3 md:p-4">
               <img [src]="item.src" [alt]="item.alt" loading="lazy" class="w-full" />
             </div>
