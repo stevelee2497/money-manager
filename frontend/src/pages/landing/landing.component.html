@@ -31,6 +31,23 @@
       </div>
     </section>
 
+    <section class="px-4 pb-12 md:pb-20 max-w-5xl mx-auto" aria-labelledby="showcase-heading">
+      <h2 id="showcase-heading" class="text-xl md:text-2xl font-semibold text-center mb-6 md:mb-8">See it in action</h2>
+      <div class="grid gap-6 md:grid-cols-2">
+        @for (item of showcase; track item.title) {
+          <figure class="card p-4 flex flex-col gap-3" [class]="item.wide ? 'md:col-span-2' : ''">
+            <div class="rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-3 md:p-4">
+              <img [src]="item.src" [alt]="item.alt" loading="lazy" class="w-full" />
+            </div>
+            <figcaption>
+              <h3 class="font-semibold">{{ item.title }}</h3>
+              <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ item.text }}</p>
+            </figcaption>
+          </figure>
+        }
+      </div>
+    </section>
+
     <section class="px-4 pb-16 text-center">
       <h2 class="text-xl md:text-2xl font-semibold">Ready to take control?</h2>
       <button (click)="signIn()" class="btn-primary mt-4">Get started</button>

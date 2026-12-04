@@ -12,6 +12,15 @@ const FEATURES = [
   { title: "Made for mobile", text: "The layout is designed for phones first and scales up to the desktop.", icon: "M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" },
 ];
 
+const SHOWCASE = [
+  { title: "Your balance at a glance", text: "A total balance, a split by wallet, and this month's income and expense in one column.", src: "landing/wallets-overview.png", alt: "Wallet overview with total balance, pie chart and wallet tiles" },
+  { title: "Every transaction in one list", text: "Filter by type, category and date range, then add a transaction or a transfer in one tap.", src: "landing/wallets-transactions.png", alt: "Transaction list with filters" },
+  { title: "Add a wallet", text: "Name it, set an opening balance and currency, and pick an icon.", src: "landing/wallet-modal.png", alt: "Add Wallet dialog" },
+  { title: "Record a transaction", text: "Amount, date, category, note and wallet: a few fields and you are done.", src: "landing/transaction-modal.png", alt: "Add Transaction dialog" },
+  { title: "Your own categories", text: "Built-in income and expense categories, plus any you create yourself.", src: "landing/categories.png", alt: "Income and expense categories", wide: true },
+  { title: "A library of icons", text: "Choose from ready-made icons or add your own emoji or image.", src: "landing/icons.png", alt: "Icon library", wide: true },
+];
+
 const ICONS = {
   sun: "M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z",
   moon: "M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z",
@@ -28,6 +37,7 @@ export class LandingComponent {
   private readonly auth = inject(AuthService);
   protected readonly theme = inject(ThemeService);
   protected readonly features = FEATURES;
+  protected readonly showcase = SHOWCASE;
   protected readonly icons = ICONS;
 
   protected signIn() {

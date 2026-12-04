@@ -10,6 +10,8 @@ base.describe("landing page (anonymous)", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Features" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Transfers" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "See it in action" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Add Wallet dialog" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Wallets" })).toHaveCount(0);
   });
 

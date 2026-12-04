@@ -38,6 +38,7 @@ Anonymous visitors are redirected straight to the Auth0 login. They never see wh
 ## UI changes
 - New lazy page `frontend/src/pages/landing/landing.component.{ts,html}` (OnPush, standalone, `host: { class: "contents" }`).
 - `AppComponent`: stop auto-redirecting to Auth0; render landing layout (no top bar) when anonymous at `/`, app shell when signed in, redirect other anonymous routes to `/`.
+- "See it in action" section with six app screenshots (`frontend/public/landing/*.png`): wallets left column, wallets right column (transactions), wallet modal, transaction modal, categories, icon library.
 
 ## Acceptance criteria
 - [ ] Anonymous `/` shows the landing page with project info and features.
