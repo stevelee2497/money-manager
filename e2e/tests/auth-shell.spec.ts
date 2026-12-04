@@ -3,10 +3,11 @@ import { AUTH0_ORIGIN } from "../auth";
 import { test } from "./fixtures";
 
 base.describe("auth shell (anonymous)", () => {
-  base("E2E-AUTH-001: a visitor without a session is sent to the Auth0 login", async ({ page }) => {
+  base("E2E-AUTH-001: Sign in on the landing page goes to the Auth0 login", async ({ page }) => {
     await page.route(`${AUTH0_ORIGIN}/**`, (route) => route.fulfill({ contentType: "text/html", body: "Auth0 login" }));
-    const authorize = page.waitForRequest((request) => request.url().startsWith(`${AUTH0_ORIGIN}/authorize`));
     await page.goto("/");
+    const authorize = page.waitForRequest((request) => request.url().startsWith(`${AUTH0_ORIGIN}/authorize`));
+    await page.getByRole("button", { name: "Sign in" }).click();
     expect((await authorize).url()).toContain("client_id=");
   });
 });

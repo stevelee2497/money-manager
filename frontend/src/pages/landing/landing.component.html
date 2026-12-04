@@ -1,0 +1,39 @@
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+  <header class="flex items-center h-12 md:h-16 px-4 md:px-6 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 gap-3">
+    <span class="flex-1 font-semibold text-indigo-600 dark:text-indigo-400">Money chef</span>
+    <button (click)="theme.toggle()" class="p-1.5 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" aria-label="Toggle dark mode">
+      <app-glyph [d]="theme.dark() ? icons.sun : icons.moon" />
+    </button>
+    <button (click)="signIn()" class="btn-secondary btn-sm">Sign in</button>
+  </header>
+
+  <main>
+    <section class="px-4 py-12 md:py-24 text-center max-w-3xl mx-auto">
+      <h1 class="text-3xl md:text-5xl font-bold tracking-tight">Know where your money goes</h1>
+      <p class="mt-4 md:mt-6 text-base md:text-lg text-gray-600 dark:text-gray-400">
+        Jupiter Wallet is a simple wallet and transaction manager. Track balances across wallets, record income and expenses, and keep everything organised by category.
+      </p>
+      <button (click)="signIn()" class="btn-primary mt-8">Get started</button>
+    </section>
+
+    <section class="px-4 pb-12 md:pb-20 max-w-5xl mx-auto" aria-labelledby="features-heading">
+      <h2 id="features-heading" class="text-xl md:text-2xl font-semibold text-center mb-6 md:mb-8">Features</h2>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        @for (feature of features; track feature.title) {
+          <article class="card p-5">
+            <div class="flex items-center justify-center w-10 h-10 rounded-md bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400">
+              <app-glyph [d]="feature.icon" size="w-5 h-5" />
+            </div>
+            <h3 class="mt-3 font-semibold">{{ feature.title }}</h3>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ feature.text }}</p>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="px-4 pb-16 text-center">
+      <h2 class="text-xl md:text-2xl font-semibold">Ready to take control?</h2>
+      <button (click)="signIn()" class="btn-primary mt-4">Get started</button>
+    </section>
+  </main>
+</div>
