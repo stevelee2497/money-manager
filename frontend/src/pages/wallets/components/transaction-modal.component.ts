@@ -3,6 +3,7 @@ import { takeUntilDestroyed, rxResource } from "@angular/core/rxjs-interop";
 import { finalize } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { CurrencyInput } from "../../../components/currency-input.component";
+import { Glyph } from "../../../components/glyph.component";
 import { Icon } from "../../../components/icon.component";
 import { Modal, ModalActions } from "../../../components/modal.component";
 import { SelectInput, type SelectOption } from "../../../components/select-input.component";
@@ -13,13 +14,13 @@ import { valueOf } from "../../../lib/resource";
 import type { Category, Transaction, TransactionType, Wallet } from "../../../lib/types";
 import { TRANSACTION_TYPE, optionalText, walletOption } from "../utils/constants";
 
-const TYPE_OPTIONS: SelectOption[] = [{ value: TRANSACTION_TYPE.income, label: "🪴 Income" }, { value: TRANSACTION_TYPE.expense, label: "💸 Expense" }];
+const TYPE_OPTIONS: SelectOption[] = [{ value: TRANSACTION_TYPE.income, label: "💰 Income" }, { value: TRANSACTION_TYPE.expense, label: "💸 Expense" }];
 const NO_CATEGORY: SelectOption = { value: "", label: "Select category" };
 
 @Component({
   selector: "app-transaction-modal",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, CurrencyInput, Icon, Modal, ModalActions, SelectInput],
+  imports: [FormsModule, CurrencyInput, Glyph, Icon, Modal, ModalActions, SelectInput],
   template: `
     <app-modal [title]="transaction() ? 'Edit Transaction' : 'Add Transaction'" [error]="error()" panelClass="max-w-md p-4 md:p-6" (close)="close.emit()">
       <div class="grid grid-cols-2 gap-2">
@@ -72,8 +73,8 @@ const NO_CATEGORY: SelectOption = { value: "", label: "Select category" };
       }
       <app-modal-actions [saving]="saving()" (cancel)="close.emit()" (save)="save()">
         @if (transaction(); as transaction) {
-          <button class="btn-danger mr-auto" (click)="delete.emit(transaction)">Delete</button>
-          <button class="btn-secondary" (click)="saveTemplate()">Save as template</button>
+          <button class="btn-danger mr-auto" title="Delete" aria-label="Delete" (click)="delete.emit(transaction)"><app-glyph [d]="trashPath" /></button>
+          <button class="btn-secondary" title="Save as template" aria-label="Save as template" (click)="saveTemplate()"><app-glyph [d]="bookmarkPath" /></button>
         }
       </app-modal-actions>
     </app-modal>
@@ -91,6 +92,8 @@ export class TransactionModal implements OnInit {
   private readonly api = inject(Api);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly typeOptions = TYPE_OPTIONS;
+  protected readonly trashPath = "M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16";
+  protected readonly bookmarkPath = "M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z";
   protected readonly amount = signal(0);
   protected readonly type = signal<TransactionType>(TRANSACTION_TYPE.expense);
   protected readonly date = signal(todayIso());

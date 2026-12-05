@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
+import { Glyph } from "./glyph.component";
 
 /** Dialog shell. The body is projected; an `<app-modal-actions>` child becomes the footer. */
 @Component({
@@ -30,17 +31,19 @@ export class Modal {
 @Component({
   selector: "app-modal-actions",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Glyph],
   host: { class: "flex justify-end gap-3 mt-5" },
   template: `
     <ng-content />
-    <button class="btn-secondary" (click)="cancel.emit()">Cancel</button>
-    <button class="btn-primary" (click)="save.emit()" [disabled]="saving() || saveDisabled()">{{ saving() ? "Saving…" : saveLabel() }}</button>
+    <button class="btn-secondary" title="Cancel" aria-label="Cancel" (click)="cancel.emit()"><app-glyph [d]="closePath" /></button>
+    <button class="btn-primary" [title]="saving() ? 'Saving…' : 'Save'" aria-label="Save" (click)="save.emit()" [disabled]="saving() || saveDisabled()"><app-glyph [d]="checkPath" /></button>
   `,
 })
 export class ModalActions {
   readonly saving = input(false);
   readonly saveDisabled = input(false);
-  readonly saveLabel = input("Save");
+  protected readonly closePath = "M6 18L18 6M6 6l12 12";
+  protected readonly checkPath = "M5 13l4 4L19 7";
   readonly cancel = output();
   readonly save = output();
 }
