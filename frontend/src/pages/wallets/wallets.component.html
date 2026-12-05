@@ -7,7 +7,7 @@
   <div class="flex flex-col lg:flex-row gap-0 lg:gap-4 mb-6">
     <div class="flex flex-1 flex-col gap-4">
       <div class="card bg-linear-to-r from-indigo-600 to-indigo-500 text-white cursor-pointer transition-all" [class]="selected().length === 0 ? 'ring-4 ring-white/40' : 'hover:opacity-90'" (click)="selectAll()">
-        <div class="text-sm font-medium text-indigo-300 mb-2">Total Balance</div>
+        <div class="text-sm font-medium text-indigo-100 mb-2">Total Balance</div>
         <div class="text-3xl sm:text-4xl font-bold">{{ formatAmount(totalBalance()) }}</div>
       </div>
 
@@ -74,7 +74,7 @@
             @if (loadingTransactions()) {
               <div class="absolute inset-0 z-10 flex items-start justify-center pt-10 bg-white/40 dark:bg-gray-900/40 rounded"><app-spinner /></div>
             }
-            <div class="flex flex-col divide-y divide-gray-300 dark:divide-gray-700" [class.blur-sm]="loadingTransactions()" [class.pointer-events-none]="loadingTransactions()" [class.select-none]="loadingTransactions()">
+            <div class="flex flex-col divide-y divide-gray-200 dark:divide-gray-700" [class.blur-sm]="loadingTransactions()" [class.pointer-events-none]="loadingTransactions()" [class.select-none]="loadingTransactions()">
               @for (t of transactions(); track t.id) {
                 <div class="py-2 flex flex-col sm:flex-row sm:items-center gap-2" [class]="t.isTransfer ? '' : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700'" (click)="openTransaction(t)">
                   <div class="flex items-center gap-3 flex-1 min-w-0">
