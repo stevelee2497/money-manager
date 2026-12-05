@@ -57,7 +57,7 @@ describe("ModalActions", () => {
   it("disables Save and shows progress while saving", () => {
     const { save } = render(true);
     expect(save.disabled).toBe(true);
-    expect(save.textContent).toBe("Saving…");
+    expect(save.title).toBe("Saving…");
   });
 
   it("disables Save when saveDisabled is set", () => {
