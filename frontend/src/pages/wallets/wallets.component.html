@@ -111,7 +111,7 @@
   <app-wallet-modal [wallet]="form.wallet" (close)="walletForm.set(null)" (saved)="saveWallet()" />
 }
 @if (transactionForm(); as form) {
-  <app-transaction-modal [transaction]="form.transaction" [wallets]="wallets()" [categories]="categories()" [defaultWalletId]="selectedWallet()?.id ?? wallets()[0]?.id ?? ''" (close)="transactionForm.set(null)" (saved)="saveTransaction()" (delete)="requestDeleteTransaction($event)" />
+  <app-transaction-modal [transaction]="form.transaction" [wallets]="wallets()" [categories]="categories()" [templates]="templates()" (templatesChange)="templatesResource.reload()" [defaultWalletId]="selectedWallet()?.id ?? wallets()[0]?.id ?? ''" (close)="transactionForm.set(null)" (saved)="saveTransaction()" (delete)="requestDeleteTransaction($event)" />
 }
 @if (showTransfer()) {
   <app-transfer-modal [wallets]="wallets()" [defaultFromId]="selectedWallet()?.id ?? ''" (close)="showTransfer.set(false)" (saved)="saveTransfer()" />

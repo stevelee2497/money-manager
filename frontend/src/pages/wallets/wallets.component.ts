@@ -71,6 +71,8 @@ export class WalletsComponent {
 
   private readonly walletsResource = rxResource({ stream: () => this.api.getWallets() });
   private readonly categoriesResource = rxResource({ stream: () => this.api.getCategories() });
+  protected readonly templatesResource = rxResource({ stream: () => this.api.getTemplateTransactions() });
+  protected readonly templates = computed(() => valueOf(this.templatesResource) ?? []);
   private readonly transactionsResource = rxResource({ params: () => this.query(), stream: ({ params }) => this.api.getTransactions(params) });
   private readonly summaryResource = rxResource({
     params: () => ({ walletIds: this.walletIds() }),

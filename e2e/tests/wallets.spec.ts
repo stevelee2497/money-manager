@@ -66,8 +66,9 @@ test.describe("wallets", () => {
     await expect(totalBalance(page)).toContainText("950");
     await expect(page.getByText("Savings fee")).toBeVisible();
     await walletCard(page, "Cash").click();
-    await expect(page.getByRole("heading", { name: "Cash" })).toBeVisible();
+    await expect(page.getByText("Selected balance")).toBeVisible();
     await expect(page.getByText("No transactions found.")).toBeVisible();
+    await expect(page.getByText("Savings fee")).toHaveCount(0);
   });
 
   test("E2E-WALLETS-007: the wallet list fits a 375px phone screen", async ({ page, create }) => {
