@@ -1,6 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import type { Category, CategoryInput, Created, Deleted, IconInput, IconItem, Paged, Transaction, TransactionInput, TransactionQuery, TransactionSuggestion, TransactionSummary, TransferInput, WalletInput, WalletsResponse } from "./types";
+import type { Category, CategoryInput, Created, Deleted, IconInput, IconItem, Paged, TemplateTransaction, TemplateTransactionInput, Transaction, TransactionInput, TransactionQuery, TransactionSummary, TransferInput, WalletInput, WalletsResponse } from "./types";
 
 const query = (params: Record<string, string | number | string[] | undefined>) => {
   const search = new URLSearchParams();
@@ -31,7 +31,9 @@ export class Api {
   getTransactions = (q: TransactionQuery) => this.http.get<Paged<Transaction>>(`/transactions${query({ ...q })}`);
   getSummary = (q: { walletIds?: string[]; dateFrom?: string; dateTo?: string }) => this.http.get<TransactionSummary>(`/transactions/summary${query({ ...q })}`);
   createTransaction = (body: TransactionInput) => this.http.post<Created>("/transactions", body);
-  getSuggestions = () => this.http.get<TransactionSuggestion[]>("/transactions/suggestions");
+  getTemplateTransactions = () => this.http.get<TemplateTransaction[]>("/template-transactions");
+  createTemplateTransaction = (body: TemplateTransactionInput) => this.http.post<Created>("/template-transactions", body);
+  deleteTemplateTransaction = (id: string) => this.http.delete<Deleted>(`/template-transactions/${id}`);
   updateTransaction = (id: string, body: Partial<TransactionInput>) => this.http.patch<Created>(`/transactions/${id}`, body);
   deleteTransaction = (id: string) => this.http.delete<Deleted>(`/transactions/${id}`);
   createTransfer = (body: TransferInput) => this.http.post<Created>("/transfers", body);
