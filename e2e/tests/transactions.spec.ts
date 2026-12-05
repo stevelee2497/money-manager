@@ -107,4 +107,18 @@ test.describe("transactions", () => {
     await expect(save(page)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
+
+  test("E2E-TRANSACTIONS-009: tapping a suggestion fills the form; Edit mode shows none", async ({ page, create }) => {
+    const wallet = await create("/wallets", { name: "Main Account", initialBalance: 1000, currency: "USD" });
+    for (const date of ["2026-03-01", "2026-03-02"]) await create("/transactions", { walletId: wallet, amount: 5, type: "Expense", date, note: "Morning coffee", categoryId: FOOD });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Add Transaction" }).click();
+    await modal(page).getByRole("button", { name: /Food & Drink.*Morning coffee.*5/ }).click();
+    await expect(modal(page).getByPlaceholder("0")).toHaveValue("5");
+    await expect(modal(page).getByPlaceholder("Optional description")).toHaveValue("Morning coffee");
+    await modal(page).getByRole("button", { name: "Cancel" }).click();
+    await row(page, "Morning coffee").first().click();
+    await expect(modal(page)).toContainText("Edit Transaction");
+    await expect(modal(page).getByRole("button", { name: /Morning coffee/ })).toHaveCount(0);
+  });
 });

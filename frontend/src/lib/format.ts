@@ -2,6 +2,9 @@ const amountFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export const formatAmount = (amount: number) => amountFormat.format(amount);
+const MILLION = 1_000_000;
+/** 50000000 -> "50M" (one decimal at most); amounts under a million use formatAmount. */
+export const formatCompactAmount = (amount: number) => (Math.abs(amount) >= MILLION ? `${Number((amount / MILLION).toFixed(1))}M` : formatAmount(amount));
 export const signedAmount = (amount: number, type: string) => `${type === "Income" ? "+" : "-"}${formatAmount(amount)}`;
 export const formatPercent = (fraction: number) => `${(fraction * 100).toFixed(1)}%`;
 
