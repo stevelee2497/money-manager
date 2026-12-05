@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal, type OnInit } from "@angular/core";
-import { takeUntilDestroyed, rxResource } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { finalize } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { CurrencyInput } from "../../../components/currency-input.component";
@@ -10,8 +10,7 @@ import { SelectInput, type SelectOption } from "../../../components/select-input
 import { Api } from "../../../lib/api.service";
 import { apiError } from "../../../lib/http";
 import { formatCompactAmount, todayIso } from "../../../lib/format";
-import { valueOf } from "../../../lib/resource";
-import type { Category, Transaction, TransactionType, Wallet } from "../../../lib/types";
+import type { Category, TemplateTransaction, Transaction, TransactionType, Wallet } from "../../../lib/types";
 import { TRANSACTION_TYPE, optionalText, walletOption } from "../utils/constants";
 
 const TYPE_OPTIONS: SelectOption[] = [{ value: TRANSACTION_TYPE.income, label: "💰 Income" }, { value: TRANSACTION_TYPE.expense, label: "💸 Expense" }];
@@ -51,10 +50,10 @@ const NO_CATEGORY: SelectOption = { value: "", label: "Select category" };
         <label class="form-label">Wallet</label>
         <app-select-input [(value)]="walletId" [options]="walletOptions()" />
       </div>
-      @if (templates().length) {
+      @if (templateItems().length) {
         <div class="flex flex-wrap gap-2">
-          @for (t of templates(); track t.id) {
-            <div class="relative overflow-hidden rounded-lg">
+          @for (t of templateItems(); track t.id) {
+            <div class="relative overflow-hidden rounded-md">
               <button type="button" class="btn-secondary btn-sm flex items-center gap-1" (click)="apply(t)">
                 <app-icon [value]="t.category.icon" />
                 <span>{{ t.category.name }}</span>
@@ -62,7 +61,7 @@ const NO_CATEGORY: SelectOption = { value: "", label: "Select category" };
                 <span class="font-medium" [class]="t.type === 'Income' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'">{{ formatCompactAmount(t.amount) }}</span>
                 <span class="w-4"></span>
               </button>
-              <button type="button" class="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-bl-lg bg-red-500 text-lg leading-none text-white hover:bg-red-600" aria-label="Delete template" (click)="deleteTemplate(t.id)">×</button>
+              <button type="button" class="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-bl-md bg-red-500 text-lg leading-none text-white hover:bg-red-600" aria-label="Delete template" (click)="deleteTemplate(t.id)">×</button>
             </div>
           }
         </div>
@@ -83,7 +82,9 @@ export class TransactionModal implements OnInit {
   readonly transaction = input<Transaction | null>(null);
   readonly wallets = input.required<Wallet[]>();
   readonly categories = input.required<Category[]>();
+  readonly templates = input.required<TemplateTransaction[]>();
   readonly defaultWalletId = input("");
+  readonly templatesChange = output();
   readonly close = output();
   readonly saved = output();
   readonly delete = output<Transaction>();
@@ -105,9 +106,8 @@ export class TransactionModal implements OnInit {
 
   protected readonly categoryOptions = computed(() => [NO_CATEGORY, ...this.categories().filter((c) => this.sameType(c, this.type())).map((c) => ({ value: c.id, label: c.name, icon: c.icon }))]);
   protected readonly walletOptions = computed(() => this.wallets().map(walletOption));
-  private readonly templatesResource = rxResource({ params: () => (this.transaction() ? undefined : true), stream: () => this.api.getTemplateTransactions() });
-  protected readonly templates = computed(() =>
-    (valueOf(this.templatesResource) ?? []).flatMap((t) => {
+  protected readonly templateItems = computed(() =>
+    this.templates().flatMap((t) => {
       const category = this.categories().find((c) => c.id === t.categoryId);
       const wallet = this.wallets().find((w) => w.id === t.walletId);
       return category && wallet ? [{ ...t, category, wallet }] : [];
@@ -134,7 +134,7 @@ export class TransactionModal implements OnInit {
   }
 
   protected deleteTemplate(id: string) {
-    this.api.deleteTemplateTransaction(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: () => this.templatesResource.reload(), error: (error) => this.error.set(apiError(error).message) });
+    this.api.deleteTemplateTransaction(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: () => this.templatesChange.emit(), error: (error) => this.error.set(apiError(error).message) });
   }
 
   protected saveTemplate() {
@@ -142,7 +142,7 @@ export class TransactionModal implements OnInit {
     this.error.set(invalid);
     this.info.set(null);
     if (invalid) return;
-    this.api.createTemplateTransaction(this.body()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: () => this.info.set("Template saved"), error: (error) => this.error.set(apiError(error).message) });
+    this.api.createTemplateTransaction(this.body()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: () => { this.info.set("Template saved"); this.templatesChange.emit(); }, error: (error) => this.error.set(apiError(error).message) });
   }
 
   private body() {

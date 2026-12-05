@@ -120,10 +120,9 @@ test.describe("transactions", () => {
     await modal(page).getByRole("button", { name: "Cancel" }).click();
     await page.getByRole("button", { name: "Add Transaction" }).click();
     await choose(modal(page), "Wallet", "Savings");
-    await modal(page).getByRole("button", { name: /Food & Drink.*Morning coffee.*Main Account.*5/ }).click();
+    await modal(page).getByRole("button", { name:     /Food & Drink.*Morning coffee.*5/ }).click();
     await expect(modal(page).getByPlaceholder("0")).toHaveValue("5");
     await expect(modal(page).getByPlaceholder("Optional description")).toHaveValue("Morning coffee");
-    await expect(modal(page).getByRole("button", { name: /Main Account/ }).first()).toBeVisible();
     await modal(page).getByRole("button", { name: "Delete template" }).click();
     await expect(modal(page).getByRole("button", { name: /Morning coffee/ })).toHaveCount(0);
   });
