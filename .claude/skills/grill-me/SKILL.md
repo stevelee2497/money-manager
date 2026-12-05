@@ -10,3 +10,5 @@ Ask the questions one at a time. For each question, give your recommended answer
 If a question can be answered by exploring the codebase, explore the codebase instead of asking.
 
 When the session reaches shared understanding, invoke the `write-prd` skill to turn the conversation into a PRD spec file.
+
+After the PRD is implemented and the work is done, and the change is user-facing, you must invoke the `attach-result-image` skill to screenshot the result and attach it to the PRD.
