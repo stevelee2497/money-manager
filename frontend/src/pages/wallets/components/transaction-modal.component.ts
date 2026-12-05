@@ -59,7 +59,6 @@ const NO_CATEGORY: SelectOption = { value: "", label: "Select category" };
                 <app-icon [value]="t.category.icon" />
                 <span>{{ t.category.name }}</span>
                 @if (t.note) { <span class="italic text-gray-500 dark:text-gray-400">{{ t.note }}</span> }
-                <span class="text-gray-500 dark:text-gray-400">{{ t.wallet.name }}</span>
                 <span class="font-medium" [class]="t.type === 'Income' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'">{{ formatCompactAmount(t.amount) }}</span>
                 <span class="w-4"></span>
               </button>
