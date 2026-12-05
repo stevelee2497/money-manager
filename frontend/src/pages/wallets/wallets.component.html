@@ -49,21 +49,6 @@
     </div>
 
     <div class="flex-1">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-        <div>
-          @if (selected().length === 0) {
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">All Transactions</h2>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Showing transactions across all wallets</div>
-          } @else if (selectedWallet(); as wallet) {
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">{{ wallet.name }}</h2>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Balance: <span class="font-semibold text-gray-900 dark:text-gray-100">{{ formatAmount(wallet.balance) }} {{ wallet.currency }}</span></div>
-          } @else {
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Selected Wallets</h2>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Showing transactions for {{ selected().length }} wallets</div>
-          }
-        </div>
-      </div>
-
       <div class="mb-4 flex flex-col gap-3">
         <div class="flex flex-wrap gap-2">
           <button [class]="typeFilterClass(typeFilters().length === 0)" (click)="resetFilters()">All</button>

@@ -12,7 +12,7 @@ export type IconItem = { id: string; value: string; name: string; group: IconGro
 export type ApiError = { traceId?: string; code: string; message: string; errors?: Record<string, string[]> };
 export type Toast = { id: string; code: string; message: string; traceId?: string; createdAt: number };
 
-export type TransactionSuggestion = { categoryId: string; note?: string; amount: number; count: number };
+export type TemplateTransaction = { id: string; walletId: string; categoryId: string; amount: number; type: TransactionType; note?: string };
 export type Created = { id: string };
 export type Deleted = { success: boolean };
 
@@ -20,5 +20,6 @@ export type WalletInput = { name: string; initialBalance: number; currency: stri
 export type CategoryInput = { name: string; type: string; icon?: string };
 export type TransactionQuery = { page: number; limit: number; walletIds?: string[]; categoryIds?: string[]; type?: TransactionType; dateFrom?: string; dateTo?: string; exclude?: "Transfer" };
 export type TransactionInput = { walletId: string; amount: number; type: TransactionType; date: string; note?: string; categoryId: string };
+export type TemplateTransactionInput = Omit<TemplateTransaction, "id">;
 export type TransferInput = { fromWalletId: string; toWalletId: string; amount: number; date: string; note?: string };
 export type IconInput = { value: string; name: string; group: IconGroup; sortOrder: number };

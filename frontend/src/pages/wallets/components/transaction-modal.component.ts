@@ -50,21 +50,30 @@ const NO_CATEGORY: SelectOption = { value: "", label: "Select category" };
         <label class="form-label">Wallet</label>
         <app-select-input [(value)]="walletId" [options]="walletOptions()" />
       </div>
-      @if (suggestions().length) {
+      @if (templates().length) {
         <div class="flex flex-wrap gap-2">
-          @for (s of suggestions(); track $index) {
-            <button type="button" class="btn-secondary btn-sm flex items-center gap-1" (click)="apply(s)">
-              <app-icon [value]="s.category.icon" />
-              <span>{{ s.category.name }}</span>
-              @if (s.note) { <span class="italic text-gray-500 dark:text-gray-400">{{ s.note }}</span> }
-              <span class="font-medium" [class]="s.category.type === 'Income' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'">{{ formatCompactAmount(s.amount) }}</span>
-            </button>
+          @for (t of templates(); track t.id) {
+            <div class="relative overflow-hidden rounded-lg">
+              <button type="button" class="btn-secondary btn-sm flex items-center gap-1" (click)="apply(t)">
+                <app-icon [value]="t.category.icon" />
+                <span>{{ t.category.name }}</span>
+                @if (t.note) { <span class="italic text-gray-500 dark:text-gray-400">{{ t.note }}</span> }
+                <span class="text-gray-500 dark:text-gray-400">{{ t.wallet.name }}</span>
+                <span class="font-medium" [class]="t.type === 'Income' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'">{{ formatCompactAmount(t.amount) }}</span>
+                <span class="w-4"></span>
+              </button>
+              <button type="button" class="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-bl-lg bg-red-500 text-lg leading-none text-white hover:bg-red-600" aria-label="Delete template" (click)="deleteTemplate(t.id)">×</button>
+            </div>
           }
         </div>
+      }
+      @if (info()) {
+        <p class="text-sm text-green-600 dark:text-green-400">{{ info() }}</p>
       }
       <app-modal-actions [saving]="saving()" (cancel)="close.emit()" (save)="save()">
         @if (transaction(); as transaction) {
           <button class="btn-danger mr-auto" (click)="delete.emit(transaction)">Delete</button>
+          <button class="btn-secondary" (click)="saveTemplate()">Save as template</button>
         }
       </app-modal-actions>
     </app-modal>
@@ -89,15 +98,17 @@ export class TransactionModal implements OnInit {
   protected readonly categoryId = signal("");
   protected readonly walletId = signal("");
   protected readonly error = signal<string | null>(null);
+  protected readonly info = signal<string | null>(null);
   protected readonly saving = signal(false);
 
   protected readonly categoryOptions = computed(() => [NO_CATEGORY, ...this.categories().filter((c) => this.sameType(c, this.type())).map((c) => ({ value: c.id, label: c.name, icon: c.icon }))]);
   protected readonly walletOptions = computed(() => this.wallets().map(walletOption));
-  private readonly suggestionsResource = rxResource({ params: () => (this.transaction() ? undefined : true), stream: () => this.api.getSuggestions() });
-  protected readonly suggestions = computed(() =>
-    (valueOf(this.suggestionsResource) ?? []).flatMap((s) => {
-      const category = this.categories().find((c) => c.id === s.categoryId);
-      return category ? [{ ...s, category }] : [];
+  private readonly templatesResource = rxResource({ params: () => (this.transaction() ? undefined : true), stream: () => this.api.getTemplateTransactions() });
+  protected readonly templates = computed(() =>
+    (valueOf(this.templatesResource) ?? []).flatMap((t) => {
+      const category = this.categories().find((c) => c.id === t.categoryId);
+      const wallet = this.wallets().find((w) => w.id === t.walletId);
+      return category && wallet ? [{ ...t, category, wallet }] : [];
     }),
   );
   protected readonly formatCompactAmount = formatCompactAmount;
@@ -112,11 +123,28 @@ export class TransactionModal implements OnInit {
     this.walletId.set(t?.walletId ?? this.defaultWalletId());
   }
 
-  protected apply(s: { amount: number; note?: string; category: Category }) {
-    this.amount.set(s.amount);
-    this.type.set(s.category.type);
-    this.categoryId.set(s.category.id);
-    this.note.set(s.note ?? "");
+  protected apply(t: { amount: number; type: TransactionType; note?: string; category: Category; wallet: Wallet }) {
+    this.amount.set(t.amount);
+    this.type.set(t.type);
+    this.categoryId.set(t.category.id);
+    this.note.set(t.note ?? "");
+    this.walletId.set(t.wallet.id);
+  }
+
+  protected deleteTemplate(id: string) {
+    this.api.deleteTemplateTransaction(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: () => this.templatesResource.reload(), error: (error) => this.error.set(apiError(error).message) });
+  }
+
+  protected saveTemplate() {
+    const invalid = this.validate();
+    this.error.set(invalid);
+    this.info.set(null);
+    if (invalid) return;
+    this.api.createTemplateTransaction(this.body()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: () => this.info.set("Template saved"), error: (error) => this.error.set(apiError(error).message) });
+  }
+
+  private body() {
+    return { walletId: this.walletId(), amount: this.amount(), type: this.type(), note: optionalText(this.note()), categoryId: this.categoryId() };
   }
 
   private sameType(category: Category, type: string) {
@@ -142,7 +170,7 @@ export class TransactionModal implements OnInit {
     this.error.set(invalid);
     if (invalid) return;
     this.saving.set(true);
-    const body = { walletId: this.walletId(), amount: this.amount(), type: this.type(), date: this.date(), note: optionalText(this.note()), categoryId: this.categoryId() };
+    const body = { ...this.body(), date: this.date() };
     const transaction = this.transaction();
     const request = transaction ? this.api.updateTransaction(transaction.id, body) : this.api.createTransaction(body);
     request.pipe(finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({
