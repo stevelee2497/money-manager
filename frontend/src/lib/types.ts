@@ -12,6 +12,7 @@ export type IconItem = { id: string; value: string; name: string; group: IconGro
 export type ApiError = { traceId?: string; code: string; message: string; errors?: Record<string, string[]> };
 export type Toast = { id: string; code: string; message: string; traceId?: string; createdAt: number };
 
+export type TransactionSuggestion = { categoryId: string; note?: string; amount: number; count: number };
 export type Created = { id: string };
 export type Deleted = { success: boolean };
 

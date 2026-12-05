@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal, type OnInit } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, rxResource } from "@angular/core/rxjs-interop";
 import { finalize } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { CurrencyInput } from "../../../components/currency-input.component";
+import { Icon } from "../../../components/icon.component";
 import { Modal, ModalActions } from "../../../components/modal.component";
 import { SelectInput, type SelectOption } from "../../../components/select-input.component";
 import { Api } from "../../../lib/api.service";
 import { apiError } from "../../../lib/http";
-import { todayIso } from "../../../lib/format";
+import { formatCompactAmount, todayIso } from "../../../lib/format";
+import { valueOf } from "../../../lib/resource";
 import type { Category, Transaction, TransactionType, Wallet } from "../../../lib/types";
 import { TRANSACTION_TYPE, optionalText, walletOption } from "../utils/constants";
 
@@ -17,7 +19,7 @@ const NO_CATEGORY: SelectOption = { value: "", label: "Select category" };
 @Component({
   selector: "app-transaction-modal",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, CurrencyInput, Modal, ModalActions, SelectInput],
+  imports: [FormsModule, CurrencyInput, Icon, Modal, ModalActions, SelectInput],
   template: `
     <app-modal [title]="transaction() ? 'Edit Transaction' : 'Add Transaction'" [error]="error()" panelClass="max-w-md p-4 md:p-6" (close)="close.emit()">
       <div class="grid grid-cols-2 gap-2">
@@ -48,6 +50,18 @@ const NO_CATEGORY: SelectOption = { value: "", label: "Select category" };
         <label class="form-label">Wallet</label>
         <app-select-input [(value)]="walletId" [options]="walletOptions()" />
       </div>
+      @if (suggestions().length) {
+        <div class="flex flex-wrap gap-2">
+          @for (s of suggestions(); track $index) {
+            <button type="button" class="btn-secondary btn-sm flex items-center gap-1" (click)="apply(s)">
+              <app-icon [value]="s.category.icon" />
+              <span>{{ s.category.name }}</span>
+              @if (s.note) { <span class="italic text-gray-500 dark:text-gray-400">{{ s.note }}</span> }
+              <span class="font-medium" [class]="s.category.type === 'Income' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'">{{ formatCompactAmount(s.amount) }}</span>
+            </button>
+          }
+        </div>
+      }
       <app-modal-actions [saving]="saving()" (cancel)="close.emit()" (save)="save()">
         @if (transaction(); as transaction) {
           <button class="btn-danger mr-auto" (click)="delete.emit(transaction)">Delete</button>
@@ -79,6 +93,14 @@ export class TransactionModal implements OnInit {
 
   protected readonly categoryOptions = computed(() => [NO_CATEGORY, ...this.categories().filter((c) => this.sameType(c, this.type())).map((c) => ({ value: c.id, label: c.name, icon: c.icon }))]);
   protected readonly walletOptions = computed(() => this.wallets().map(walletOption));
+  private readonly suggestionsResource = rxResource({ params: () => (this.transaction() ? undefined : true), stream: () => this.api.getSuggestions() });
+  protected readonly suggestions = computed(() =>
+    (valueOf(this.suggestionsResource) ?? []).flatMap((s) => {
+      const category = this.categories().find((c) => c.id === s.categoryId);
+      return category ? [{ ...s, category }] : [];
+    }),
+  );
+  protected readonly formatCompactAmount = formatCompactAmount;
 
   ngOnInit() {
     const t = this.transaction();
@@ -88,6 +110,13 @@ export class TransactionModal implements OnInit {
     this.note.set(t?.note ?? "");
     this.categoryId.set(t?.categoryId ?? "");
     this.walletId.set(t?.walletId ?? this.defaultWalletId());
+  }
+
+  protected apply(s: { amount: number; note?: string; category: Category }) {
+    this.amount.set(s.amount);
+    this.type.set(s.category.type);
+    this.categoryId.set(s.category.id);
+    this.note.set(s.note ?? "");
   }
 
   private sameType(category: Category, type: string) {

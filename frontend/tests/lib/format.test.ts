@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { formatAmount, formatDisplayDate, formatPercent, signedAmount } from "../../src/lib/format";
+import { formatAmount, formatCompactAmount, formatDisplayDate, formatPercent, signedAmount } from "../../src/lib/format";
+
+describe("formatCompactAmount", () => {
+  it("shows millions as M and smaller amounts in full", () => {
+    expect(formatCompactAmount(50_000_000)).toBe("50M");
+    expect(formatCompactAmount(1_250_000)).toBe("1.3M");
+    expect(formatCompactAmount(999_999)).toBe("999,999");
+  });
+});
 
 describe("formatAmount", () => {
   it("formats amounts without decimals and with separators", () => {
