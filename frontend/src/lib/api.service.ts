@@ -1,6 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import type { Category, CategoryInput, Created, Deleted, IconInput, IconItem, Paged, TemplateTransaction, TemplateTransactionInput, Transaction, TransactionInput, TransactionQuery, TransactionSummary, TransferInput, WalletInput, WalletsResponse } from "./types";
+import type { Category, CategoryInput, Created, Deleted, Habit, HabitInput, IconInput, IconItem, Paged, TemplateTransaction, TemplateTransactionInput, Transaction, TransactionInput, TransactionQuery, TransactionSummary, TransferInput, WalletInput, WalletsResponse } from "./types";
 
 const query = (params: Record<string, string | number | string[] | undefined>) => {
   const search = new URLSearchParams();
@@ -37,6 +37,12 @@ export class Api {
   updateTransaction = (id: string, body: Partial<TransactionInput>) => this.http.patch<Created>(`/transactions/${id}`, body);
   deleteTransaction = (id: string) => this.http.delete<Deleted>(`/transactions/${id}`);
   createTransfer = (body: TransferInput) => this.http.post<Created>("/transfers", body);
+
+  getHabits = (date: string) => this.http.get<Habit[]>(`/habits${query({ date })}`);
+  createHabit = (body: HabitInput) => this.http.post<Created>("/habits", body);
+  updateHabit = (id: string, body: Partial<HabitInput>) => this.http.patch<Created>(`/habits/${id}`, body);
+  deleteHabit = (id: string) => this.http.delete<Deleted>(`/habits/${id}`);
+  logHabit = (id: string, date: string) => this.http.post<Habit>(`/habits/${id}/logs`, { date });
 
   getIcons = (group?: string) => this.http.get<IconItem[]>(`/icons${query({ group })}`);
   createIcon = (body: IconInput) => this.http.post<Created>("/icons", body);

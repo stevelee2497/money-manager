@@ -1,0 +1,20 @@
+<div class="min-h-full flex items-center justify-center">
+  @if (loading()) {
+    <app-spinner />
+  } @else {
+    <div class="flex flex-wrap justify-center gap-3 max-w-5xl">
+      @for (habit of habits(); track habit.id) {
+        <app-habit-card [habit]="habit" (log)="log(habit)" (edit)="form.set({ habit })" />
+      }
+      <button type="button" class="w-56 h-44 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 flex flex-col items-center justify-center gap-2 text-gray-500 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" (click)="form.set({ habit: null })">
+        <app-glyph [d]="addPath" size="w-8 h-8" />
+        <span class="text-sm">Add habit</span>
+      </button>
+    </div>
+  }
+</div>
+
+@if (form(); as current) {
+  <app-habit-modal [habit]="current.habit" (close)="form.set(null)" (saved)="saved()" (remove)="askDelete()" />
+}
+<app-confirm-dialog [visible]="!!deleting()" title="Delete habit" [message]="deleteMessage()" (confirm)="confirmDelete()" (cancel)="deleting.set(null)" />

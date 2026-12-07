@@ -8,6 +8,7 @@ import { Glyph } from "./glyph.component";
 const ICONS = {
   home: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
   tag: "M7 7h.01M7 3h5c.53 0 1.039.211 1.414.586l6 6a2 2 0 010 2.828l-4.172 4.172a2 2 0 01-2.828 0l-6-6A2 2 0 016 9V4a1 1 0 011-1z",
+  habits: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
   user: "M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z",
   sun: "M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z",
   moon: "M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z",
@@ -28,6 +29,7 @@ const ACTIVE = "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-ind
       <nav class="flex-1 flex items-center gap-1 md:gap-2 min-w-0 overflow-x-auto">
         <a routerLink="/" title="Wallets" [class]="link" [routerLinkActive]="active" [routerLinkActiveOptions]="{ exact: true }"><app-glyph [d]="icons.home" size="w-5 h-5 shrink-0" /></a>
         <a routerLink="/categories" title="Categories" [class]="link" [routerLinkActive]="active"><app-glyph [d]="icons.tag" size="w-5 h-5 shrink-0" /></a>
+        <a routerLink="/habits" title="Habits" [class]="link" [routerLinkActive]="active"><app-glyph [d]="icons.habits" size="w-5 h-5 shrink-0" /></a>
       </nav>
       <div class="flex items-center gap-2 md:gap-3 shrink-0">
         <button (click)="theme.toggle()" class="p-1.5 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" aria-label="Toggle dark mode" [title]="dark() ? 'Switch to light mode' : 'Switch to dark mode'">

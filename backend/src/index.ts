@@ -4,6 +4,7 @@ import { requireAuth } from "./lib/auth";
 import { ApiError, notFound } from "./lib/errors";
 import type { AppEnv } from "./lib/types";
 import { categories } from "./features/categories";
+import { habits } from "./features/habits";
 import { icons, serveHandler } from "./features/icons";
 import { templateTransactions } from "./features/template-transactions";
 import { transactions } from "./features/transactions";
@@ -25,6 +26,7 @@ api.route("/template-transactions", templateTransactions);
 api.route("/transfers", transfers);
 api.route("/categories", categories);
 api.route("/icons", icons);
+api.route("/habits", habits);
 app.route("/api", api);
 
 app.notFound((c) => c.json({ traceId: c.get("traceId"), code: "NOT FOUND", message: "Resource not found." }, 404));
