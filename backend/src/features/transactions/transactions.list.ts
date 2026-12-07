@@ -5,7 +5,7 @@ import type { AppContext } from "../../lib/types";
 import { isoDate, paging, parseQuery, transactionType } from "../../lib/validate";
 import type { TxRow } from "./index";
 
-const toTransaction = (t: TxRow) => ({ id: t.id, amount: t.amount, type: t.type, date: t.date, note: t.note, walletId: t.wallet_id, walletName: t.wallet_name, categoryId: t.category_id, categoryName: t.category_name, isTransfer: !!t.is_transfer });
+const toTransaction = (t: TxRow) => ({ id: t.id, amount: t.amount, type: t.type, date: t.date, note: t.note, walletId: t.wallet_id, walletName: t.wallet_name, categoryId: t.category_id, categoryName: t.category_name, isTransfer: !!t.is_transfer, transferId: t.transfer_id, fromWalletId: t.from_wallet_id, toWalletId: t.to_wallet_id });
 
 const listSchema = paging(["Date", "Amount", "Type"], "Date").extend({ walletIds: z.array(z.string()).optional(), categoryIds: z.array(z.string()).optional(), type: transactionType.optional(), dateFrom: isoDate("DateFrom").optional(), dateTo: isoDate("DateTo").optional(), exclude: z.enum(["Transfer"]).optional() });
 
@@ -20,8 +20,10 @@ const COUNT = `
     AND (@excludeTransfers = 0 OR t.is_transfer = 0)`;
 
 const LIST = `
-  SELECT t.id, t.amount, t.type, t.date, t.note, t.wallet_id, w.name AS wallet_name, t.category_id, c.name AS category_name, t.is_transfer
+  SELECT t.id, t.amount, t.type, t.date, t.note, t.wallet_id, w.name AS wallet_name, t.category_id, c.name AS category_name, t.is_transfer,
+    tr.id AS transfer_id, tr.from_wallet_id, tr.to_wallet_id
   FROM transactions t JOIN wallets w ON w.id = t.wallet_id LEFT JOIN categories c ON c.id = t.category_id
+    LEFT JOIN transfers tr ON t.id IN (tr.from_transaction_id, tr.to_transaction_id)
   WHERE t.user_id = @userId
     AND (@walletCount = 0 OR t.wallet_id IN (@walletIds))
     AND (@categoryCount = 0 OR t.category_id IN (@categoryIds))

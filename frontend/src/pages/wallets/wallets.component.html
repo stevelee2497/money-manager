@@ -61,7 +61,7 @@
 
       <div class="grid grid-cols-2 gap-2 mb-4">
         <button class="btn-primary btn w-full" (click)="transactionForm.set({ transaction: null })"><app-glyph size="w-3.5 h-3.5 mr-1" [d]="paths.plus" />Add Transaction</button>
-        <button class="btn-secondary btn w-full" (click)="showTransfer.set(true)"><app-glyph size="w-3.5 h-3.5 mr-1" [d]="paths.transfer" />Transfer</button>
+        <button class="btn-secondary btn w-full" (click)="transferForm.set({ transfer: null })"><app-glyph size="w-3.5 h-3.5 mr-1" [d]="paths.transfer" />Transfer</button>
       </div>
 
       <div class="card px-3 py-1">
@@ -76,7 +76,7 @@
             }
             <div class="flex flex-col divide-y divide-gray-200 dark:divide-gray-700" [class.blur-sm]="loadingTransactions()" [class.pointer-events-none]="loadingTransactions()" [class.select-none]="loadingTransactions()">
               @for (t of transactions(); track t.id) {
-                <div class="py-2 flex flex-col sm:flex-row sm:items-center gap-2" [class]="t.isTransfer ? '' : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700'" (click)="openTransaction(t)">
+                <div class="py-2 flex flex-col sm:flex-row sm:items-center gap-2 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700" (click)="openTransaction(t)">
                   <div class="flex items-center gap-3 flex-1 min-w-0">
                     <div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700/50 flex items-center justify-center text-lg shrink-0">
                       <app-icon [value]="categoryIcon(t)" [fallback]="fallbackIcon(t)" size="w-6 h-6" emojiClass="" />
@@ -113,8 +113,8 @@
 @if (transactionForm(); as form) {
   <app-transaction-modal [transaction]="form.transaction" [wallets]="wallets()" [categories]="categories()" [templates]="templates()" (templatesChange)="templatesResource.reload()" [defaultWalletId]="selectedWallet()?.id ?? wallets()[0]?.id ?? ''" (close)="transactionForm.set(null)" (saved)="saveTransaction()" (delete)="requestDeleteTransaction($event)" />
 }
-@if (showTransfer()) {
-  <app-transfer-modal [wallets]="wallets()" [defaultFromId]="selectedWallet()?.id ?? ''" (close)="showTransfer.set(false)" (saved)="saveTransfer()" />
+@if (transferForm(); as form) {
+  <app-transfer-modal [wallets]="wallets()" [transfer]="form.transfer" [defaultFromId]="selectedWallet()?.id ?? ''" (close)="transferForm.set(null)" (saved)="saveTransfer()" />
 }
 @if (showCustomRange()) {
   <app-custom-range-modal [initial]="dateRange()" (close)="closeCustomRange()" (applied)="applyCustomRange($event)" />

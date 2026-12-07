@@ -65,7 +65,7 @@ export class WalletsComponent {
   protected readonly showCustomRange = signal(false);
   protected readonly walletForm = signal<{ wallet: Wallet | null } | null>(null);
   protected readonly transactionForm = signal<{ transaction: Transaction | null } | null>(null);
-  protected readonly showTransfer = signal(false);
+  protected readonly transferForm = signal<{ transfer: Transaction | null } | null>(null);
   protected readonly deletingWallet = signal<Wallet | null>(null);
   protected readonly deletingTransaction = signal<Transaction | null>(null);
 
@@ -188,7 +188,8 @@ export class WalletsComponent {
   }
 
   protected openTransaction(t: Transaction) {
-    if (!t.isTransfer) this.transactionForm.set({ transaction: t });
+    if (t.isTransfer) this.transferForm.set({ transfer: t });
+    else this.transactionForm.set({ transaction: t });
   }
 
   protected saveWallet() {
@@ -203,7 +204,7 @@ export class WalletsComponent {
   }
 
   protected saveTransfer() {
-    this.showTransfer.set(false);
+    this.transferForm.set(null);
     this.page.set(1);
     this.refresh();
   }

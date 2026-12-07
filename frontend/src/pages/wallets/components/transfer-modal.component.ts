@@ -8,7 +8,7 @@ import { SelectInput } from "../../../components/select-input.component";
 import { Api } from "../../../lib/api.service";
 import { apiError } from "../../../lib/http";
 import { todayIso } from "../../../lib/format";
-import type { Wallet } from "../../../lib/types";
+import type { Transaction, Wallet } from "../../../lib/types";
 import { SELECT_WALLET_OPTION, optionalText, walletOption } from "../utils/constants";
 
 @Component({
@@ -16,7 +16,7 @@ import { SELECT_WALLET_OPTION, optionalText, walletOption } from "../utils/const
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, CurrencyInput, Modal, ModalActions, SelectInput],
   template: `
-    <app-modal title="Transfer Funds" [error]="error()" (close)="close.emit()">
+    <app-modal [title]="transfer() ? 'Edit Transfer' : 'Transfer Funds'" [error]="error()" (close)="close.emit()">
       <div>
         <label class="form-label">From Wallet *</label>
         <app-select-input [value]="fromId()" (valueChange)="changeFrom($event)" [options]="optionsExcluding(toId())" />
@@ -44,6 +44,7 @@ import { SELECT_WALLET_OPTION, optionalText, walletOption } from "../utils/const
 export class TransferModal implements OnInit {
   readonly wallets = input.required<Wallet[]>();
   readonly defaultFromId = input("");
+  readonly transfer = input<Transaction | null>(null);
   readonly close = output();
   readonly saved = output();
 
@@ -59,7 +60,12 @@ export class TransferModal implements OnInit {
   protected readonly noTargets = computed(() => !this.wallets().some((w) => w.id !== this.fromId()));
 
   ngOnInit() {
-    this.fromId.set(this.defaultFromId());
+    const t = this.transfer();
+    this.fromId.set(t?.fromWalletId ?? this.defaultFromId());
+    this.toId.set(t?.toWalletId ?? "");
+    this.amount.set(t?.amount ?? 0);
+    this.date.set(t?.date ?? todayIso());
+    this.note.set(t?.note ?? "");
   }
 
   protected optionsExcluding(id: string) {
@@ -84,7 +90,10 @@ export class TransferModal implements OnInit {
     this.error.set(invalid);
     if (invalid) return;
     this.saving.set(true);
-    this.api.createTransfer({ fromWalletId: this.fromId(), toWalletId: this.toId(), amount: this.amount(), date: this.date(), note: optionalText(this.note()) }).pipe(finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({
+    const body = { fromWalletId: this.fromId(), toWalletId: this.toId(), amount: this.amount(), date: this.date(), note: optionalText(this.note()) };
+    const transfer = this.transfer();
+    const request = transfer?.transferId ? this.api.updateTransfer(transfer.transferId, body) : this.api.createTransfer(body);
+    request.pipe(finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => this.saved.emit(),
       error: (error) => this.error.set(apiError(error).message),
     });

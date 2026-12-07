@@ -50,7 +50,7 @@ const NO_CATEGORY: SelectOption = { value: "", label: "Select category" };
         <label class="form-label">Wallet</label>
         <app-select-input [(value)]="walletId" [options]="walletOptions()" />
       </div>
-      @if (templateItems().length) {
+      @if (!transaction() && templateItems().length) {
         <div class="flex flex-wrap gap-2">
           @for (t of templateItems(); track t.id) {
             <div class="relative overflow-hidden rounded-md">

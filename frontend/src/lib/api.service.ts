@@ -37,6 +37,7 @@ export class Api {
   updateTransaction = (id: string, body: Partial<TransactionInput>) => this.http.patch<Created>(`/transactions/${id}`, body);
   deleteTransaction = (id: string) => this.http.delete<Deleted>(`/transactions/${id}`);
   createTransfer = (body: TransferInput) => this.http.post<Created>("/transfers", body);
+  updateTransfer = (id: string, body: TransferInput) => this.http.patch<Created>(`/transfers/${id}`, body);
 
   getHabits = (date: string) => this.http.get<Habit[]>(`/habits${query({ date })}`);
   createHabit = (body: HabitInput) => this.http.post<Created>("/habits", body);

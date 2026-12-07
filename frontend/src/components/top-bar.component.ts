@@ -38,7 +38,7 @@ const ACTIVE = "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-ind
         <div class="relative">
           <button (click)="profileOpen.set(!profileOpen())" class="flex items-center gap-2 px-1.5 md:px-3 py-1.5 rounded-md text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
             @if (user()?.picture) {
-              <img [src]="user()?.picture" alt="Avatar" class="w-6 h-6 rounded-full object-cover shrink-0" />
+              <img [src]="user()?.picture" referrerpolicy="no-referrer" alt="Avatar" class="w-6 h-6 rounded-full object-cover shrink-0" />
             } @else {
               <app-glyph [d]="icons.user" size="w-5 h-5 text-gray-400 dark:text-gray-500 shrink-0" />
             }

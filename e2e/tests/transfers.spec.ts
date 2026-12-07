@@ -64,4 +64,19 @@ test.describe("transfers", () => {
     await choose(modal(page), "From Wallet", "Only Wallet");
     await expect(save(page)).toBeDisabled();
   });
+
+  test("E2E-TRANSFERS-006: edit a transfer from the list", async ({ page, create }) => {
+    const checking = await create("/wallets", { name: "Checking", initialBalance: 1000, currency: "USD" });
+    const savings = await create("/wallets", { name: "Savings", initialBalance: 200, currency: "USD" });
+    await create("/transfers", { fromWalletId: checking, toWalletId: savings, amount: 300, date: "2026-03-20", note: "Monthly saving" });
+    await page.goto("/");
+    await page.getByText("Monthly saving").first().click();
+    await expect(modal(page)).toContainText("Edit Transfer");
+    await modal(page).getByPlaceholder("0").fill("100");
+    await modal(page).getByPlaceholder("Optional description").fill("Smaller saving");
+    await save(page).click();
+    await expect(walletCard(page, "Checking")).toContainText("900");
+    await expect(walletCard(page, "Savings")).toContainText("300");
+    await expect(page.getByText("Smaller saving").first()).toBeVisible();
+  });
 });
