@@ -13,7 +13,7 @@ export type ApiError = { traceId?: string; code: string; message: string; errors
 export type Toast = { id: string; code: string; message: string; traceId?: string; createdAt: number };
 
 export type TemplateTransaction = { id: string; walletId: string; categoryId: string; amount: number; type: TransactionType; note?: string };
-export type Habit = { id: string; name: string; icon?: string; todayCount: number };
+export type Habit = { id: string; name: string; icon?: string; todayCount: number; missedDays: number };
 export type HabitInput = { name: string; icon?: string };
 export type Created = { id: string };
 export type Deleted = { success: boolean };

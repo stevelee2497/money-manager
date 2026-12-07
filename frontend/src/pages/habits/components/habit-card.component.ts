@@ -11,13 +11,16 @@ import { EDIT_PATH } from "../utils/paths";
   imports: [Glyph],
   host: { class: "block relative group w-56 h-44" },
   template: `
-    <button type="button" class="card w-full h-full flex flex-col items-center gap-2 text-center cursor-pointer transition-colors hover:border-indigo-300 dark:hover:border-indigo-600 active:scale-95" [attr.aria-label]="'Log ' + habit().name" (click)="log.emit()">
+    <button type="button" class="card w-full h-full flex flex-col items-center gap-2 text-center cursor-pointer transition-colors hover:border-indigo-300 dark:hover:border-indigo-600 active:scale-95" [class]="tint()" [attr.aria-label]="'Log ' + habit().name" (click)="log.emit()">
       <span class="text-xs text-gray-500 dark:text-gray-400 truncate w-full px-5">{{ habit().name }}</span>
       <span class="text-3xl font-semibold text-gray-900 dark:text-gray-100" data-testid="habit-count">{{ habit().todayCount }}</span>
       <span class="flex-1 flex items-center justify-center text-4xl leading-none">{{ habit().icon || defaultIcon }}</span>
       <span class="flex flex-wrap justify-center gap-1 w-full min-h-2">
         @for (n of squares(); track n) {
-          <span class="w-2 h-2 rounded-sm bg-indigo-500" data-testid="habit-square"></span>
+          <span class="w-2 h-2 rounded-full bg-indigo-500" data-testid="habit-square"></span>
+        }
+        @for (n of missed(); track n) {
+          <span class="w-2 h-2 rounded-full bg-red-500" data-testid="habit-missed"></span>
         }
       </span>
     </button>
@@ -36,4 +39,19 @@ export class HabitCard {
   protected squares() {
     return Array.from({ length: this.habit().todayCount }, (_, i) => i);
   }
+
+  protected missed() {
+    const { todayCount, missedDays } = this.habit();
+    return Array.from({ length: todayCount ? 0 : Math.min(missedDays, MAX_MISSED_DOTS) }, (_, i) => i);
+  }
+
+  protected tint() {
+    const { todayCount, missedDays } = this.habit();
+    if (todayCount) return DONE_TINTS[Math.min(todayCount, DONE_TINTS.length) - 1];
+    return missedDays ? MISSED_TINTS[Math.min(missedDays, MISSED_TINTS.length) - 1] : "";
+  }
 }
+
+const MAX_MISSED_DOTS = 7;
+const DONE_TINTS = ["bg-green-50 dark:bg-green-950", "bg-green-100 dark:bg-green-900", "bg-green-200 dark:bg-green-800"];
+const MISSED_TINTS = ["bg-red-50 dark:bg-red-950", "bg-red-100 dark:bg-red-900", "bg-red-200 dark:bg-red-800"];

@@ -16,9 +16,19 @@ describe("GetHabits", () => {
     const today = await api(user, "GET", "/habits?date=2026-01-15");
     const other = await api(user, "GET", "/habits?date=2026-01-16");
     expect(today.status).toBe(200);
-    expect(today.body).toEqual([{ id, name: "Water", icon: "💧", todayCount: 2 }]);
+    expect(today.body).toEqual([{ id, name: "Water", icon: "💧",     todayCount: 2, missedDays: 0 }]);
     expect(other.body[0].todayCount).toBe(0);
   });
+
+      it("HABITS-LIST-005: missedDays counts days since the last log", async () => {
+        const user = `auth0|${crypto.randomUUID()}`;
+        await api(user, "POST", "/habits", { name: "Water" });
+        const id = (await api(user, "POST", "/habits", { name: "Read" })).body.id;
+        await api(user, "POST", `/habits/${id}/logs`, { date: "2026-01-12" });
+        const res = await api(user, "GET", "/habits?date=2026-01-15");
+        expect(res.body.find((h: { id: string }) => h.id === id).missedDays).toBe(3);
+        expect(res.body.map((h: { missedDays: number }) => h.missedDays)).toContain(0);
+      });
 
   it("HABITS-LIST-003: missing or invalid date returns 400", async () => {
     const user = `auth0|${crypto.randomUUID()}`;

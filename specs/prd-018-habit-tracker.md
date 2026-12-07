@@ -96,3 +96,7 @@ Desktop 1280x900 and mobile 375x800, light mode.
 ![Habits page on mobile](images/prd-018-habits-mobile.png)
 
 ![Add habit modal with a large emoji input](images/prd-018-habit-modal.png)
+
+Missed-day red dots and green/red card tint (desktop 1280x500, light mode):
+
+![Habit cards with red dots per missed day and green or red tint](images/prd-018-habit-streak-tint.png)
