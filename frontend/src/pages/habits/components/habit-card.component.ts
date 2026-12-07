@@ -9,7 +9,7 @@ import { EDIT_PATH } from "../utils/paths";
   selector: "app-habit-card",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Glyph],
-  host: { class: "block relative group w-56 h-44" },
+  host: { class: "block relative group min-h-0 sm:w-56 sm:h-44" },
   template: `
     <button type="button" class="card w-full h-full flex flex-col items-center gap-2 text-center cursor-pointer transition-colors hover:border-indigo-300 dark:hover:border-indigo-600 active:scale-95" [class]="tint()" [attr.aria-label]="'Log ' + habit().name" (click)="log.emit()">
       <span class="text-xs text-gray-500 dark:text-gray-400 truncate w-full px-5">{{ habit().name }}</span>
