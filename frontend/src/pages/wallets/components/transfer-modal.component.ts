@@ -17,21 +17,25 @@ import { SELECT_WALLET_OPTION, optionalText, walletOption } from "../utils/const
   imports: [FormsModule, CurrencyInput, Modal, ModalActions, SelectInput],
   template: `
     <app-modal [title]="transfer() ? 'Edit Transfer' : 'Transfer Funds'" [error]="error()" (close)="close.emit()">
-      <div>
-        <label class="form-label">From Wallet *</label>
-        <app-select-input [value]="fromId()" (valueChange)="changeFrom($event)" [options]="optionsExcluding(toId())" />
+      <div class="grid grid-cols-2 gap-3">
+        <div class="min-w-0">
+          <label class="form-label">From Wallet *</label>
+          <app-select-input [value]="fromId()" (valueChange)="changeFrom($event)" [options]="optionsExcluding(toId())" />
+        </div>
+        <div class="min-w-0">
+          <label class="form-label">To Wallet *</label>
+          <app-select-input [(value)]="toId" [options]="optionsExcluding(fromId())" />
+        </div>
       </div>
-      <div>
-        <label class="form-label">To Wallet *</label>
-        <app-select-input [(value)]="toId" [options]="optionsExcluding(fromId())" />
-      </div>
-      <div>
-        <label class="form-label">Amount *</label>
-        <app-currency-input [(value)]="amount" />
-      </div>
-      <div>
-        <label class="form-label">Date *</label>
-        <input class="form-input" type="date" [(ngModel)]="date" />
+      <div class="grid grid-cols-2 gap-3">
+        <div class="min-w-0">
+          <label class="form-label">Amount *</label>
+          <app-currency-input [(value)]="amount" />
+        </div>
+        <div class="min-w-0">
+          <label class="form-label">Date *</label>
+          <input class="form-input" type="date" [(ngModel)]="date" />
+        </div>
       </div>
       <div>
         <label class="form-label">Note</label>

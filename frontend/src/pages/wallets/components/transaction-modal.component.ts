@@ -51,7 +51,9 @@ const NO_CATEGORY: SelectOption = { value: "", label: "Select category" };
         <app-select-input [(value)]="walletId" [options]="walletOptions()" />
       </div>
       @if (!transaction() && templateItems().length) {
-        <div class="flex flex-wrap gap-2">
+        <div>
+          <label class="form-label">Suggestion</label>
+          <div class="flex flex-wrap gap-2">
           @for (t of templateItems(); track t.id) {
             <div class="relative overflow-hidden rounded-md">
               <button type="button" class="btn-secondary btn-sm flex items-center gap-1" (click)="apply(t)">
@@ -64,6 +66,7 @@ const NO_CATEGORY: SelectOption = { value: "", label: "Select category" };
               <button type="button" class="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-bl-md bg-red-500 text-lg leading-none text-white hover:bg-red-600" aria-label="Delete template" (click)="deleteTemplate(t.id)">×</button>
             </div>
           }
+          </div>
         </div>
       }
       @if (info()) {

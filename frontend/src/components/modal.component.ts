@@ -10,7 +10,7 @@ import { Glyph } from "./glyph.component";
     <div class="fixed inset-0 z-40 flex items-center justify-center">
       <div class="absolute inset-0 bg-black/40" (click)="close.emit()"></div>
       <div class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full mx-4" [class]="panelClass()" style="max-height: 90vh; overflow-y: auto">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">{{ title() }}</h2>
+        <h2 class="text-xl font-semibold text-center text-gray-900 dark:text-gray-100 mb-6">{{ title() }}</h2>
         @if (error()) {
           <div class="mb-3 rounded-md bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 px-3 py-2 text-sm text-red-700 dark:text-red-400">{{ error() }}</div>
         }

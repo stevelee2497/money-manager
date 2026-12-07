@@ -53,5 +53,13 @@ export class HabitCard {
 }
 
 const MAX_MISSED_DOTS = 7;
-const DONE_TINTS = ["bg-green-50 dark:bg-green-950", "bg-green-100 dark:bg-green-900", "bg-green-200 dark:bg-green-800"];
-const MISSED_TINTS = ["bg-red-50 dark:bg-red-950", "bg-red-100 dark:bg-red-900", "bg-red-200 dark:bg-red-800"];
+const DONE_TINTS = [
+  "bg-green-50 dark:bg-sky-500/20 dark:border-sky-500/40",
+  "bg-green-100 dark:bg-sky-500/35 dark:border-sky-400/60",
+  "bg-green-200 dark:bg-sky-500/50 dark:border-sky-400/80",
+];
+const MISSED_TINTS = [
+  "bg-red-50 dark:bg-rose-500/20 dark:border-rose-500/40",
+  "bg-red-100 dark:bg-rose-500/35 dark:border-rose-400/60",
+  "bg-red-200 dark:bg-rose-500/50 dark:border-rose-400/80",
+];
