@@ -89,7 +89,11 @@
                           <span>•</span>
                           <span>{{ formatDisplayDate(t.date) }}</span>
                           @if (t.isTransfer) {
-                            <span class="badge-blue hidden lg:block">Transfer</span>
+                            <span class="badge-blue not-italic hidden lg:flex items-center gap-1"                             [title]="transferTitle(t)">
+                              <app-icon [value]="walletIcon(t.fromWalletId)" fallback="👛" size="w-3.5 h-3.5" emojiClass="" />
+                              <app-glyph size="w-3 h-3" [d]="paths.arrow" />
+                              <app-icon [value]="walletIcon(t.toWalletId)" fallback="👛" size="w-3.5 h-3.5" emojiClass="" />
+                            </span>
                           }
                         </div>
                       </div>
