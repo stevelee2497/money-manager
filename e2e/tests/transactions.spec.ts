@@ -90,11 +90,11 @@ test.describe("transactions", () => {
     await page.goto("/");
     await expect(row(page, "Paycheck")).toBeVisible();
     await expect(row(page, "Sandwich")).toBeVisible();
-    await page.getByRole("button", { name: "Income", exact: true }).click();
+    await page.getByRole("button", { name: "In", exact: true }).click();
     await expect(row(page, "Paycheck")).toBeVisible();
     await expect(row(page, "Sandwich")).toHaveCount(0);
     await page.getByRole("button", { name: "All", exact: true }).click();
-    await page.getByRole("button", { name: "Expense", exact: true }).click();
+    await page.getByRole("button", { name: "Out", exact: true }).click();
     await expect(row(page, "Sandwich")).toBeVisible();
     await expect(row(page, "Paycheck")).toHaveCount(0);
   });
