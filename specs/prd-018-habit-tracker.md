@@ -28,7 +28,7 @@ Users have no place in the app to track daily habits. They want a quick, tap-to-
 - Counts show the current day only. Older logs are kept but not shown.
 - "Today" is the client's local date (`yyyy-MM-dd`), sent by the client when listing and logging.
 - Squares wrap onto extra rows as the count grows; no cap.
-- Add habit modal: name (required) and icon via the existing icon picker.
+- Add habit modal: name (required) and icon, typed as a single large centred emoji input (no icon picker, no icon library).
 - A small pencil icon on each card opens an edit/delete modal. It shows on hover on desktop and always on mobile. Deleting a habit deletes its logs.
 - The pencil click must not log the habit.
 - Top bar gets a third icon linking to `/habits` (Wallets stays home).
@@ -62,7 +62,7 @@ Users have no place in the app to track daily habits. They want a quick, tap-to-
 - New lazy route `/habits` with `pages/habits/habits.component.{ts,html}`; page-only UI in `components/` (habit card, habit modal).
 - Responsive card grid; every card, including "Add habit", has the same size.
 - `Api` service gets one method per endpoint; data is read with `rxResource` and refreshed with `.reload()`.
-- Icons are rendered with `<app-icon>`.
+- Icons are plain emoji text; `<app-icon>` is not used.
 
 ## Acceptance criteria
 - [ ] The Habits icon in the top bar opens `/habits`.
@@ -94,3 +94,5 @@ Desktop 1280x900 and mobile 375x800, light mode.
 ![Habits page on desktop](images/prd-018-habits.png)
 
 ![Habits page on mobile](images/prd-018-habits-mobile.png)
+
+![Add habit modal with a large emoji input](images/prd-018-habit-modal.png)

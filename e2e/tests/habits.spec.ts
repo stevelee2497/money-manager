@@ -9,7 +9,7 @@ test.describe("habits", () => {
     await page.goto("/habits");
     await page.getByRole("button", { name: "Add habit" }).click();
     await modal(page).getByPlaceholder("Habit name").fill("Drink water");
-    await modal(page).getByTitle("Cafe").click();
+    await modal(page).getByLabel("Icon").fill("☕");
     await modal(page).getByRole("button", { name: "Save" }).click();
     await expect(card(page, "Drink water")).toContainText("0");
     await expect(card(page, "Drink water")).toContainText("☕");

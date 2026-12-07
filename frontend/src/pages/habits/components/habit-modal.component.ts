@@ -2,15 +2,15 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, 
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
 import { EMPTY, catchError, finalize } from "rxjs";
-import { IconPicker } from "../../../components/icon-picker.component";
 import { Modal, ModalActions } from "../../../components/modal.component";
 import { Api } from "../../../lib/api.service";
 import type { Habit } from "../../../lib/types";
+import { DEFAULT_ICON } from "../utils/constants";
 
 @Component({
   selector: "app-habit-modal",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, IconPicker, Modal, ModalActions],
+  imports: [FormsModule, Modal, ModalActions],
   template: `
     <app-modal [title]="habit() ? 'Edit Habit' : 'Add Habit'" [error]="error()" (close)="close.emit()">
       <div>
@@ -18,8 +18,8 @@ import type { Habit } from "../../../lib/types";
         <input id="habit-name" [(ngModel)]="name" class="form-input" placeholder="Habit name" />
       </div>
       <div>
-        <label class="form-label">Icon</label>
-        <app-icon-picker group="Category" [(value)]="icon" />
+        <label class="form-label" for="habit-icon">Icon</label>
+        <input id="habit-icon" [(ngModel)]="icon" class="form-input text-center text-5xl leading-none py-4" [placeholder]="defaultIcon" aria-label="Icon" />
       </div>
       <app-modal-actions [saving]="saving()" (cancel)="close.emit()" (save)="save()">
         @if (habit()) {
@@ -37,6 +37,7 @@ export class HabitModal implements OnInit {
 
   private readonly api = inject(Api);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly defaultIcon = DEFAULT_ICON;
   protected readonly name = signal("");
   protected readonly icon = signal("");
   protected readonly saving = signal(false);

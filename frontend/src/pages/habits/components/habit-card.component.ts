@@ -1,24 +1,20 @@
 import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
 import { Glyph } from "../../../components/glyph.component";
-import { Icon } from "../../../components/icon.component";
 import type { Habit } from "../../../lib/types";
+import { DEFAULT_ICON } from "../utils/constants";
 import { EDIT_PATH } from "../utils/paths";
-
-export const DEFAULT_ICON = "✅";
 
 /** Tap the card to log the habit; the pencil (hover on desktop, always on mobile) opens edit. */
 @Component({
   selector: "app-habit-card",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Glyph, Icon],
+  imports: [Glyph],
   host: { class: "block relative group w-56 h-44" },
   template: `
     <button type="button" class="card w-full h-full flex flex-col items-center gap-2 text-center cursor-pointer transition-colors hover:border-indigo-300 dark:hover:border-indigo-600 active:scale-95" [attr.aria-label]="'Log ' + habit().name" (click)="log.emit()">
       <span class="text-xs text-gray-500 dark:text-gray-400 truncate w-full px-5">{{ habit().name }}</span>
       <span class="text-3xl font-semibold text-gray-900 dark:text-gray-100" data-testid="habit-count">{{ habit().todayCount }}</span>
-      <span class="flex-1 flex items-center justify-center text-gray-700 dark:text-gray-200">
-        <app-icon [value]="habit().icon" [fallback]="defaultIcon" size="w-10 h-10" emojiClass="text-4xl leading-none" />
-      </span>
+      <span class="flex-1 flex items-center justify-center text-4xl leading-none">{{ habit().icon || defaultIcon }}</span>
       <span class="flex flex-wrap justify-center gap-1 w-full min-h-2">
         @for (n of squares(); track n) {
           <span class="w-2 h-2 rounded-sm bg-indigo-500" data-testid="habit-square"></span>
