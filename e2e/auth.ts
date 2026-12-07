@@ -1,5 +1,5 @@
 import { createPrivateKey, generateKeyPairSync, sign } from "node:crypto";
-import { environment } from "../frontend/src/environments/environment.development";
+import { environment } from "../frontend/src/environments/environment.e2e";
 
 export const AUTH0_ORIGIN = `https://${environment.auth0Domain}`;
 const KID = "e2e";

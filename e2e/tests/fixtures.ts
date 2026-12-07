@@ -1,5 +1,5 @@
 import { expect, test as base, type APIRequestContext, type BrowserContext, type Locator, type Page } from "@playwright/test";
-import { environment } from "../../frontend/src/environments/environment.development";
+import { environment } from "../../frontend/src/environments/environment.e2e";
 import { AUTH0_ORIGIN, sessionFor } from "../auth";
 
 type Fixtures = {

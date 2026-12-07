@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { timing } from "hono/timing";
 import { requireAuth } from "./lib/auth";
 import { ApiError, notFound } from "./lib/errors";
 import type { AppEnv } from "./lib/types";
@@ -14,7 +15,8 @@ import { wallets } from "./features/wallets";
 const app = new Hono<AppEnv>();
 
 app.use("*", async (c, next) => { c.set("traceId", crypto.randomUUID()); await next(); });
-app.use("*", (c, next) => cors({ origin: c.env.ALLOWED_ORIGINS.split(",").map((o) => o.trim()), allowHeaders: ["Authorization", "Content-Type"], allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] })(c, next));
+app.use("*", timing());
+app.use("*", (c, next) => cors({ origin: c.env.ALLOWED_ORIGINS.split(",").map((o) => o.trim()), allowHeaders: ["Authorization", "Content-Type"], allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], maxAge: 7200 })(c, next));
 
 app.get("/api/icons/files/:key", serveHandler);
 

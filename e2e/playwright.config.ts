@@ -1,5 +1,5 @@
 import { defineConfig } from "@playwright/test";
-import { environment } from "../frontend/src/environments/environment.development";
+import { environment } from "../frontend/src/environments/environment.e2e";
 import { jwks } from "./auth";
 
 const STATE_DIR = "../e2e/.state";
@@ -24,6 +24,6 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 120_000,
     },
-    { command: "npm run dev", cwd: "../frontend", url: WEB_URL, reuseExistingServer: false, timeout: 180_000 },
+    { command: "npx ng serve --configuration e2e", cwd: "../frontend", url: WEB_URL, reuseExistingServer: false, timeout: 180_000 },
   ],
 });
