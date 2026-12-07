@@ -6,7 +6,7 @@ export const DATE_RANGE_OPTIONS = [
   { value: DATE_RANGE.thisMonth, label: "This month" },
   { value: DATE_RANGE.lastMonth, label: "Last Month" },
   { value: DATE_RANGE.lastThreeMonths, label: "Last 3 months" },
-  { value: DATE_RANGE.thisYear, label: "This Year" },
+  { value: DATE_RANGE.thisYear, label: String(new Date().getFullYear()) },
   { value: DATE_RANGE.all, label: "All" },
   { value: DATE_RANGE.custom, label: "Custom" },
 ];
