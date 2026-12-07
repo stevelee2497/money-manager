@@ -43,6 +43,22 @@
               <h3 class="font-semibold">{{ item.title }}</h3>
               <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ item.text }}</p>
             </figcaption>
+            @if (item.recent) {
+              <div>
+                <h4 class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">                Suggested transactions</h4>
+                <ul class="mt-2 divide-y divide-gray-200 dark:divide-gray-700">
+                  @for (t of item.recent; track t.note) {
+                    <li class="flex items-center justify-between gap-3 py-2 text-sm">
+                      <div class="min-w-0">
+                        <p class="truncate font-medium">{{ t.note }}</p>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ t.category }}</p>
+                      </div>
+                                      <span class="shrink-0 font-medium">{{ formatAmount(t.amount) }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
           </figure>
         }
       </div>

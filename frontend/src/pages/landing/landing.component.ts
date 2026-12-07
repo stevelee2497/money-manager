@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { AuthService } from "@auth0/auth0-angular";
 import { Glyph } from "../../components/glyph.component";
 import { ThemeService } from "../../lib/theme.service";
+import { formatAmount } from "../../lib/format";
 
 const FEATURES = [
   { title: "Wallets", text: "Keep cash, bank accounts and cards in separate wallets and see your total balance at a glance.", icon: "M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" },
@@ -16,7 +17,11 @@ const SHOWCASE = [
   { title: "Your balance at a glance", text: "A total balance, a split by wallet, and this month's income and expense in one column.", src: "landing/wallets-overview.png", alt: "Wallet overview with total balance, pie chart and wallet tiles" },
   { title: "Every transaction in one list", text: "Filter by type, category and date range, then add a transaction or a transfer in one tap.", src: "landing/wallets-transactions.png", alt: "Transaction list with filters" },
   { title: "Add a wallet", text: "Name it, set an opening balance and currency, and pick an icon.", src: "landing/wallet-modal.png", alt: "Add Wallet dialog" },
-  { title: "Record a transaction", text: "Amount, date, category, note and wallet: a few fields and you are done.", src: "landing/transaction-modal.png", alt: "Add Transaction dialog" },
+  { title: "Record a transaction", text: "Amount, date, category, note and wallet: a few fields and you are done.", src: "landing/transaction-modal.png", alt: "Add Transaction dialog", recent: [
+      { note: "Dinner with friends", category: "Food & Drink", amount: 45 },
+      { note: "Monthly salary", category: "Salary", amount: 3200 },
+      { note: "Metro card top-up", category: "Transport", amount: 20 },
+  ] },
   { title: "Your own categories", text: "Built-in income and expense categories, plus any you create yourself.", src: "landing/categories.png", alt: "Income and expense categories", wide: true },
   { title: "A library of icons", text: "Choose from ready-made icons or add your own emoji or image.", src: "landing/icons.png", alt: "Icon library", wide: true },
 ];
@@ -39,6 +44,7 @@ export class LandingComponent {
   protected readonly features = FEATURES;
   protected readonly showcase = SHOWCASE;
   protected readonly icons = ICONS;
+  protected readonly formatAmount = formatAmount;
 
   protected signIn() {
     this.auth.loginWithRedirect({ appState: { target: "/" } });
