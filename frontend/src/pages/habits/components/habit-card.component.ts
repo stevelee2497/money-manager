@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input, output, signal } from "@angular/core";
 import { Glyph } from "../../../components/glyph.component";
 import type { Habit } from "../../../lib/types";
 import { DEFAULT_ICON } from "../utils/constants";
@@ -11,10 +11,10 @@ import { EDIT_PATH } from "../utils/paths";
   imports: [Glyph],
   host: { class: "block relative group min-h-0 sm:w-56 sm:h-44" },
   template: `
-    <button type="button" class="card w-full h-full flex flex-col items-center gap-2 text-center cursor-pointer transition-colors hover:border-indigo-300 dark:hover:border-indigo-600 active:scale-95" [class]="tint()" [attr.aria-label]="'Log ' + habit().name" (click)="log.emit()">
+    <button type="button" class="card w-full h-full flex flex-col items-center gap-2 text-center cursor-pointer transition-colors hover:border-indigo-300 dark:hover:border-indigo-600 active:scale-95" [class]="tint()" [attr.aria-label]="'Log ' + habit().name"     (click)="tap()">
       <span class="text-xs text-gray-500 dark:text-gray-400 truncate w-full px-5">{{ habit().name }}</span>
-      <span class="text-3xl font-semibold text-gray-900 dark:text-gray-100" data-testid="habit-count">{{ habit().todayCount }}</span>
-      <span class="flex-1 flex items-center justify-center text-4xl leading-none">{{ habit().icon || defaultIcon }}</span>
+          <span class="text-3xl font-semibold text-gray-900 dark:text-gray-100" [class.habit-pop]="popping()" (animationend)="popping.set(false)" data-testid="habit-count">{{ habit().todayCount }}</span>
+          <span class="flex-1 flex items-center justify-center text-4xl leading-none" [class.habit-pop]="popping()">{{ habit().icon || defaultIcon }}</span>
       <span class="flex flex-wrap justify-center gap-1 w-full min-h-2">
         @for (n of squares(); track n) {
           <span class="w-2 h-2 rounded-full bg-indigo-500" data-testid="habit-square"></span>
@@ -34,7 +34,15 @@ export class HabitCard {
   readonly log = output();
   readonly edit = output();
 
+  protected readonly popping = signal(false);
   protected readonly defaultIcon = DEFAULT_ICON;
+
+  protected tap() {
+    this.popping.set(false);
+    requestAnimationFrame(() => this.popping.set(true));
+    this.log.emit();
+  }
+
   protected readonly editPath = EDIT_PATH;
   protected squares() {
     return Array.from({ length: this.habit().todayCount }, (_, i) => i);

@@ -32,7 +32,21 @@ export class HabitsComponent {
   protected readonly habits = computed(() => valueOf(this.habitsResource) ?? []);
 
   protected log(habit: Habit) {
-    this.api.logHabit(habit.id, todayIso()).pipe(catchError(() => EMPTY), takeUntilDestroyed(this.destroyRef)).subscribe(() => this.habitsResource.reload());
+    this.bump(habit.id, 1);
+    this.api
+      .logHabit(habit.id, todayIso())
+      .pipe(
+        catchError(() => {
+          this.bump(habit.id, -1);
+          return EMPTY;
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.habitsResource.reload());
+  }
+
+  private bump(id: Habit["id"], delta: number) {
+    this.habitsResource.update((list) => list?.map((h) => (h.id === id ? { ...h, todayCount: h.todayCount + delta } : h)));
   }
 
   protected saved() {
