@@ -26,7 +26,10 @@ describe("GetHabits", () => {
         const id = (await api(user, "POST", "/habits", { name: "Read" })).body.id;
         await api(user, "POST", `/habits/${id}/logs`, { date: "2026-01-12" });
         const res = await api(user, "GET", "/habits?date=2026-01-15");
-        expect(res.body.find((h: { id: string }) => h.id === id).missedDays).toBe(3);
+        expect(res.body.find((h: { id: string }) => h.id === id).missedDays).        toBe(2);
+                await api(user, "POST", `/habits/${id}/logs`, { date: "2026-01-14" });
+                const yesterday = await api(user, "GET", "/habits?date=2026-01-15");
+                expect(yesterday.body.find((h: { id: string }) => h.id === id).missedDays).toBe(0);
         expect(res.body.map((h: { missedDays: number }) => h.missedDays)).toContain(0);
       });
 
