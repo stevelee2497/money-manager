@@ -6,5 +6,5 @@ export const PAGE_SIZE = 20;
 export const DEFAULT_CURRENCY = "VND";
 export const SELECT_WALLET_OPTION: SelectOption = { value: "", label: "Select wallet" };
 
-export const walletOption = (w: Wallet): SelectOption => ({ value: w.id, label: `${w.name} (${w.currency})`, icon: w.icon });
+export const walletOption = (w: Wallet): SelectOption => ({ value: w.id, label: w.name, icon: w.icon });
 export const optionalText = (value: string) => value.trim() || undefined;
