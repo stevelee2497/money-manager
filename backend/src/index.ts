@@ -7,6 +7,7 @@ import type { AppEnv } from "./lib/types";
 import { categories } from "./features/categories";
 import { habits } from "./features/habits";
 import { icons, serveHandler } from "./features/icons";
+import { quotes } from "./features/quotes";
 import { templateTransactions } from "./features/template-transactions";
 import { transactions } from "./features/transactions";
 import { transfers } from "./features/transfers";
@@ -29,6 +30,7 @@ api.route("/transfers", transfers);
 api.route("/categories", categories);
 api.route("/icons", icons);
 api.route("/habits", habits);
+api.route("/quotes", quotes);
 app.route("/api", api);
 
 app.notFound((c) => c.json({ traceId: c.get("traceId"), code: "NOT FOUND", message: "Resource not found." }, 404));

@@ -31,6 +31,9 @@ export class HabitsComponent {
   protected readonly loading = computed(() => this.habitsResource.isLoading() && !this.habitsResource.hasValue());
   protected readonly habits = computed(() => valueOf(this.habitsResource) ?? []);
 
+  private readonly quoteResource = rxResource({ stream: () => this.api.getRandomQuote() });
+  protected readonly quote = computed(() => valueOf(this.quoteResource));
+
   protected log(habit: Habit) {
     this.bump(habit.id, 1);
     this.api
