@@ -2,11 +2,11 @@
   @if (loading()) {
     <app-spinner />
   } @else {
-    <div class="grid grid-cols-2 auto-rows-[minmax(0,1fr)] w-full h-full gap-2 p-2 sm:flex sm:flex-wrap sm:justify-center sm:gap-3 sm:p-0 sm:w-auto sm:h-auto max-w-5xl">
+    <div class="grid grid-cols-2 w-full gap-2 p-2 self-start sm:flex sm:flex-wrap sm:justify-center sm:gap-3 sm:p-0 sm:w-auto sm:h-auto max-w-5xl">
       @for (habit of habits(); track habit.id) {
         <app-habit-card [habit]="habit" (log)="log(habit)" (edit)="form.set({ habit })" />
       }
-      <button type="button" class="min-h-0 sm:w-56 sm:h-44 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 flex flex-col items-center justify-center gap-2 text-gray-500 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" (click)="form.set({ habit: null })">
+      <button type="button" class="aspect-[5/4] sm:aspect-auto sm:w-56 sm:h-44 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 flex flex-col items-center justify-center gap-2 text-gray-500 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" (click)="form.set({ habit: null })">
         <app-glyph [d]="addPath" size="w-8 h-8" />
         <span class="text-sm">Add habit</span>
       </button>
