@@ -22,15 +22,13 @@ const NO_CATEGORY: SelectOption = { value: "", label: "Select category" };
   imports: [FormsModule, CurrencyInput, Glyph, Icon, Modal, ModalActions, SelectInput],
   template: `
     <app-modal [title]="transaction() ? 'Edit Transaction' : 'Add Transaction'" [error]="error()" panelClass="max-w-md p-4 md:p-6" (close)="close.emit()">
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="form-label">Amount *</label>
-          <app-currency-input [(value)]="amount" />
-        </div>
-        <div>
-          <label class="form-label">Date *</label>
-          <input class="form-input" type="date" [(ngModel)]="date" />
-        </div>
+      <div>
+        <label class="form-label">Amount *</label>
+        <app-currency-input [(value)]="amount" />
+      </div>
+      <div>
+        <label class="form-label">Date *</label>
+        <input class="form-input" type="date" [(ngModel)]="date" />
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div>
