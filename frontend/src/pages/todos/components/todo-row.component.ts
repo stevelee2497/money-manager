@@ -20,9 +20,6 @@ import { CHECK_PATH, DELETE_PATH, EDIT_PATH } from "../utils/paths";
       }
       <div class="flex-1 min-w-0">
         <div class="font-medium text-sm truncate" [class]="todo().done ? 'text-gray-500 dark:text-gray-400 line-through' : 'text-gray-900 dark:text-gray-100'">
-          @if (todo().important) {
-            <span title="Important" class="text-yellow-400">★</span>
-          }
           {{ todo().title }}
         </div>
         @if (todo().dueDate; as due) {
@@ -33,6 +30,9 @@ import { CHECK_PATH, DELETE_PATH, EDIT_PATH } from "../utils/paths";
         }
       </div>
       <div class="flex items-center gap-2 justify-end">
+              @if (todo().important) {
+                <span title="Important" class="text-yellow-400">★</span>
+              }
         <button type="button" class="text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 shrink-0 transition-colors" title="Edit" aria-label="Edit todo" (click)="edit.emit()"><app-glyph [d]="editPath" size="w-4 h-4" /></button>
         <button type="button" class="text-gray-400 hover:text-red-600 shrink-0 transition-colors" title="Delete" aria-label="Delete todo" (click)="remove.emit()"><app-glyph [d]="deletePath" size="w-4 h-4" /></button>
       </div>
