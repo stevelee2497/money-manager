@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, effect, input, output, signal } fro
 import { Glyph } from "../../../components/glyph.component";
 import { formatDisplayDate } from "../../../lib/format";
 import type { Todo } from "../../../lib/types";
-import { CHECK_PATH, DELETE_PATH, STAR_PATH } from "../utils/paths";
+import { CHECK_PATH, STAR_PATH } from "../utils/paths";
 
 @Component({
   selector: "app-todo-row",
@@ -33,7 +33,6 @@ import { CHECK_PATH, DELETE_PATH, STAR_PATH } from "../utils/paths";
         <button type="button" class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center shrink-0 transition-colors" [class]="todo().important ? 'text-yellow-400' : 'text-gray-300 hover:text-yellow-400 dark:text-gray-600'" [title]="todo().important ? 'Remove important' : 'Mark important'" [attr.aria-label]="todo().important ? 'Remove important' : 'Mark important'" [attr.aria-pressed]="todo().important" [disabled]="todo().pending" (click)="$event.stopPropagation(); star.emit()">
           <app-glyph [d]="starPath" [size]="todo().important ? 'w-5 h-5 fill-current' : 'w-5 h-5'" />
         </button>
-        <button type="button" class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-gray-400 hover:text-red-600 shrink-0 transition-colors" title="Delete" aria-label="Delete todo" [disabled]="todo().pending" (click)="$event.stopPropagation(); remove.emit()"><app-glyph [d]="deletePath" size="w-4 h-4" /></button>
       </div>
     </div>
   `,
@@ -44,10 +43,8 @@ export class TodoRow {
   readonly toggle = output();
   readonly star = output();
   readonly edit = output();
-  readonly remove = output();
   protected readonly checkPath = CHECK_PATH;
   protected readonly starPath = STAR_PATH;
-  protected readonly deletePath = DELETE_PATH;
   protected readonly display = formatDisplayDate;
   protected readonly flash = signal(false);
   private seen: Todo | null = null;

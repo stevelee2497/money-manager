@@ -21,13 +21,18 @@ import type { Todo, TodoInput } from "../../../lib/types";
         <label class="form-label" for="todo-notes">Notes</label>
         <textarea id="todo-notes" [(ngModel)]="notes" class="form-input" rows="3" placeholder="Notes"></textarea>
       </div>
-      <app-modal-actions (cancel)="close.emit()" (save)="submit()" />
+      <app-modal-actions (cancel)="close.emit()" (save)="submit()">
+        @if (todo(); as current) {
+          <button class="btn-danger mr-auto" (click)="remove.emit(current)">Delete</button>
+        }
+      </app-modal-actions>
     </app-modal>
   `,
 })
 export class TodoModal implements OnInit {
   readonly todo = input<Todo | null>(null);
   readonly close = output();
+  readonly remove = output<Todo>();
   readonly save = output<TodoInput>();
 
   protected readonly title = signal("");

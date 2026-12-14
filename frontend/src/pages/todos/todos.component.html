@@ -1,4 +1,4 @@
-<div class="max-w-2xl mx-auto w-full p-3 sm:p-4 flex flex-col gap-3">
+<div class="max-w-2xl mx-auto w-full flex flex-col gap-3">
   <button type="button" class="btn-primary flex items-center justify-center gap-1" (click)="form.set({ todo: null })">
     <app-glyph [d]="addPath" size="w-3.5 h-3.5" />
     Add Todo
@@ -11,7 +11,7 @@
   } @else {
     <div>
       @for (todo of open(); track todo.id) {
-        <app-todo-row [todo]="todo" [overdue]="overdue(todo)" (toggle)="toggle(todo)" (star)="star(todo)" (edit)="form.set({ todo })" (remove)="deleting.set(todo)" />
+        <app-todo-row [todo]="todo" [overdue]="overdue(todo)" (toggle)="toggle(todo)" (star)="star(todo)"         (edit)="form.set({ todo })" />
       }
       @if (done().length) {
         <div class="mt-2 mb-1 flex items-center gap-2">
@@ -20,7 +20,7 @@
           <div class="flex-1 h-px bg-gray-200 dark:bg-gray-700"></div>
         </div>
         @for (todo of done(); track todo.id) {
-          <app-todo-row [todo]="todo" (toggle)="toggle(todo)" (star)="star(todo)" (edit)="form.set({ todo })" (remove)="deleting.set(todo)" />
+          <app-todo-row [todo]="todo" (toggle)="toggle(todo)" (star)="star(todo)"           (edit)="form.set({ todo })" />
         }
       }
     </div>
@@ -28,6 +28,6 @@
 </div>
 
 @if (form(); as current) {
-  <app-todo-modal [todo]="current.todo" (close)="form.set(null)" (save)="save($event)" />
+  <app-todo-modal [todo]="current.todo" (close)="form.set(null)" (save)="save($event)" (remove)="deleteFromModal($event)" />
 }
 <app-confirm-dialog [visible]="!!deleting()" title="Delete todo" [message]="deleteMessage()" (confirm)="confirmDelete()" (cancel)="deleting.set(null)" />

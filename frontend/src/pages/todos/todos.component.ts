@@ -54,6 +54,11 @@ export class TodosComponent {
     this.sync(this.api.createTodo(input), ({ id }) => this.patch(temp.id, { id, pending: false }));
   }
 
+  protected deleteFromModal(todo: Todo) {
+    this.form.set(null);
+    this.deleting.set(todo);
+  }
+
   protected confirmDelete() {
     const deleting = this.deleting();
     this.deleting.set(null);

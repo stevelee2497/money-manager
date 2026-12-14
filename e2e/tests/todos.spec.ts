@@ -67,7 +67,8 @@ test.describe("todos", () => {
   test("E2E-TODO-007: delete a todo after confirming", async ({ page, create }) => {
     await create("/todos", { title: "Pay rent" });
     await page.goto("/todos");
-    await row(page, "Pay rent").getByRole("button", { name: "Delete todo" }).click();
+    await row(page, "Pay rent").getByText("Pay rent").click();
+    await modal(page).getByRole("button", { name: "Delete" }).click();
     await page.locator("app-confirm-dialog").filter({ hasText: "Delete todo" }).getByRole("button", { name: "Delete" }).click();
     await expect(row(page, "Pay rent")).toHaveCount(0);
   });
