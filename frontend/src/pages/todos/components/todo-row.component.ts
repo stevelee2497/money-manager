@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
+import { ChangeDetectionStrategy, Component, effect, input, output, signal } from "@angular/core";
 import { Glyph } from "../../../components/glyph.component";
 import { formatDisplayDate } from "../../../lib/format";
 import type { Todo } from "../../../lib/types";
@@ -10,9 +10,9 @@ import { CHECK_PATH, DELETE_PATH, STAR_PATH } from "../utils/paths";
   imports: [Glyph],
   host: { class: "contents" },
   template: `
-    <div class="card flex items-center gap-3 py-3 mb-2" [class.opacity-70]="todo().done || todo().pending" [class.cursor-pointer]="!todo().pending" [attr.tabindex]="todo().pending ? null : 0" (click)="todo().pending || edit.emit()" (keydown.enter)="activate($event)" (keydown.space)="activate($event)">
+    <div class="card flex items-center gap-3 py-3 mb-2 transition-opacity todo-enter" [class.todo-flash]="flash()" (animationend)="flash.set(false)" [class.opacity-70]="todo().done || todo().pending" [class.cursor-pointer]="!todo().pending" [attr.tabindex]="todo().pending ? null : 0" (click)="todo().pending || edit.emit()" (keydown.enter)="activate($event)" (keydown.space)="activate($event)">
       @if (todo().done) {
-        <button type="button" class="shrink-0 w-5 h-5 rounded-full border-2 border-green-500 bg-green-500 hover:bg-green-400 transition-colors flex items-center justify-center" title="Mark incomplete" aria-label="Mark incomplete" [disabled]="todo().pending" (click)="$event.stopPropagation(); toggle.emit()">
+        <button type="button" class="todo-check shrink-0 w-5 h-5 rounded-full border-2 border-green-500 bg-green-500 hover:bg-green-400 transition-colors flex items-center justify-center" title="Mark incomplete" aria-label="Mark incomplete" [disabled]="todo().pending" (click)="$event.stopPropagation(); toggle.emit()">
           <app-glyph [d]="checkPath" size="w-3 h-3 text-white" />
         </button>
       } @else {
@@ -49,6 +49,19 @@ export class TodoRow {
   protected readonly starPath = STAR_PATH;
   protected readonly deletePath = DELETE_PATH;
   protected readonly display = formatDisplayDate;
+  protected readonly flash = signal(false);
+  private seen: Todo | null = null;
+
+  constructor() {
+    effect(() => {
+      const todo = this.todo();
+      const prev = this.seen;
+      this.seen = todo;
+      if (prev && !todo.pending && (prev.title !== todo.title || prev.notes !== todo.notes || prev.dueDate !== todo.dueDate)) {
+        this.flash.set(true);
+      }
+    });
+  }
 
   // Enter/Space on a child button bubbles up; only react when the row itself has focus.
   protected activate(event: Event) {
