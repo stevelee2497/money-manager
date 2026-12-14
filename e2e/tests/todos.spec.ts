@@ -5,17 +5,17 @@ const modal = (page: Page) => page.locator("app-modal");
 const row = (page: Page, title: string) => page.locator("app-todo-row").filter({ hasText: title });
 
 test.describe("todos", () => {
-  test("E2E-TODO-001: add a todo with a due date, notes and importance", async ({ page }) => {
+  test("E2E-TODO-001: add a todo with a due date and notes", async ({ page }) => {
     await page.goto("/todos");
     await page.getByRole("button", { name: "Add todo" }).click();
     await modal(page).getByPlaceholder("Todo title").fill("Pay rent");
     await modal(page).getByLabel("Due date").fill("2099-01-05");
     await modal(page).getByPlaceholder("Notes").fill("Before the 5th");
-    await modal(page).getByLabel("Important").check();
+    await expect(modal(page).getByLabel("Important")).toHaveCount(0);
     await modal(page).getByRole("button", { name: "Save" }).click();
     await expect(row(page, "Pay rent")).toContainText("05 Jan");
     await expect(row(page, "Pay rent")).toContainText("Before the 5th");
-    await expect(row(page, "Pay rent").getByTitle("Important")).toBeVisible();
+    await expect(row(page, "Pay rent").getByRole("button", { name: "Mark important" })).toBeVisible();
   });
 
   test("E2E-TODO-002: a todo needs a title", async ({ page }) => {
@@ -53,10 +53,11 @@ test.describe("todos", () => {
     await expect(page.getByText("Completed (")).toHaveCount(0);
   });
 
-  test("E2E-TODO-006: edit a todo title", async ({ page, create }) => {
+  test("E2E-TODO-006: tap a todo to edit its title", async ({ page, create }) => {
     await create("/todos", { title: "Pay rent" });
     await page.goto("/todos");
-    await row(page, "Pay rent").getByRole("button", { name: "Edit todo" }).click();
+    await expect(row(page, "Pay rent").getByRole("button", { name: "Edit todo" })).toHaveCount(0);
+    await row(page, "Pay rent").getByText("Pay rent").click();
     await modal(page).getByPlaceholder("Todo title").fill("Pay electricity");
     await modal(page).getByRole("button", { name: "Save" }).click();
     await expect(row(page, "Pay electricity")).toBeVisible();
@@ -76,5 +77,44 @@ test.describe("todos", () => {
     await page.getByTitle("Todo").click();
     await expect(page).toHaveURL(/\/todos$/);
     await expect(page.getByRole("button", { name: "Add todo" })).toBeVisible();
+  });
+
+  test("E2E-TODO-009: tapping the star marks a todo important and moves it first, without opening the modal", async ({ page, create }) => {
+    await create("/todos", { title: "First", dueDate: "2099-01-01" });
+    await create("/todos", { title: "Second", dueDate: "2099-02-01" });
+    await page.goto("/todos");
+    await row(page, "Second").getByRole("button", { name: "Mark important" }).click();
+    await expect(modal(page)).toHaveCount(0);
+    await expect(page.locator("app-todo-row")).toHaveText([/Second/, /First/]);
+    await row(page, "Second").getByRole("button", { name: "Remove important" }).click();
+    await expect(page.locator("app-todo-row")).toHaveText([/First/, /Second/]);
+  });
+
+  test("E2E-TODO-010: a new todo shows before the server answers and is locked until saved", async ({ page }) => {
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/api/todos", async (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      await gate;
+      await route.continue();
+    });
+    await page.goto("/todos");
+    await page.getByRole("button", { name: "Add todo" }).click();
+    await modal(page).getByPlaceholder("Todo title").fill("Pay rent");
+    await modal(page).getByRole("button", { name: "Save" }).click();
+    await expect(modal(page)).toHaveCount(0);
+    await expect(row(page, "Pay rent")).toBeVisible();
+    await expect(row(page, "Pay rent").getByRole("button", { name: "Mark important" })).toBeDisabled();
+    release();
+    await expect(row(page, "Pay rent").getByRole("button", { name: "Mark important" })).toBeEnabled();
+  });
+
+  test("E2E-TODO-011: a failed create removes the optimistic todo", async ({ page }) => {
+    await page.route("**/api/todos", (route) => (route.request().method() === "POST" ? route.fulfill({ status: 500, json: { code: "ERR", message: "Boom" } }) : route.continue()));
+    await page.goto("/todos");
+    await page.getByRole("button", { name: "Add todo" }).click();
+    await modal(page).getByPlaceholder("Todo title").fill("Pay rent");
+    await modal(page).getByRole("button", { name: "Save" }).click();
+    await expect(row(page, "Pay rent")).toHaveCount(0);
   });
 });

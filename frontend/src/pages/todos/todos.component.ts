@@ -1,13 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, linkedSignal, signal } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { EMPTY, catchError, finalize } from "rxjs";
+import type { Observable } from "rxjs";
 import { ConfirmDialog } from "../../components/confirm-dialog.component";
 import { Glyph } from "../../components/glyph.component";
 import { Spinner } from "../../components/spinner.component";
 import { Api } from "../../lib/api.service";
 import { todayIso } from "../../lib/format";
 import { valueOf } from "../../lib/resource";
-import type { Todo } from "../../lib/types";
+import type { Todo, TodoInput } from "../../lib/types";
 import { TodoModal } from "./components/todo-modal.component";
 import { TodoRow } from "./components/todo-row.component";
 import { ADD_PATH } from "./utils/paths";
@@ -31,23 +31,47 @@ export class TodosComponent {
 
   private readonly todosResource = rxResource({ stream: () => this.api.getTodos() });
   protected readonly loading = computed(() => this.todosResource.isLoading() && !this.todosResource.hasValue());
-  private readonly todos = computed(() => valueOf(this.todosResource) ?? []);
+  // Local copy that actions change at once; a reload (after a failed request) replaces it with the server's list.
+  private readonly todos = linkedSignal(() => valueOf(this.todosResource) ?? []);
   protected readonly open = computed(() => sortOpen(this.todos()));
   protected readonly done = computed(() => this.todos().filter((t) => t.done));
   protected readonly overdue = (todo: Todo) => isOverdue(todo, this.today);
 
   protected toggle(todo: Todo) {
-    this.api.updateTodo(todo.id, { done: !todo.done }).pipe(catchError(() => EMPTY), takeUntilDestroyed(this.destroyRef)).subscribe(() => this.todosResource.reload());
+    this.change(todo.id, { done: !todo.done });
   }
 
-  protected saved() {
+  protected star(todo: Todo) {
+    this.change(todo.id, { important: !todo.important });
+  }
+
+  protected save(input: TodoInput) {
+    const todo = this.form()?.todo;
     this.form.set(null);
-    this.todosResource.reload();
+    if (todo) return this.change(todo.id, input, { title: input.title, notes: input.notes ?? undefined, dueDate: input.dueDate ?? undefined });
+    const temp: Todo = { id: crypto.randomUUID(), title: input.title, notes: input.notes ?? undefined, dueDate: input.dueDate ?? undefined, important: false, done: false, createdAt: new Date().toISOString(), pending: true };
+    this.todos.update((list) => [...list, temp]);
+    this.sync(this.api.createTodo(input), ({ id }) => this.patch(temp.id, { id, pending: false }));
   }
 
   protected confirmDelete() {
     const deleting = this.deleting();
+    this.deleting.set(null);
     if (!deleting) return;
-    this.api.deleteTodo(deleting.id).pipe(catchError(() => EMPTY), finalize(() => this.deleting.set(null)), takeUntilDestroyed(this.destroyRef)).subscribe(() => this.todosResource.reload());
+    this.todos.update((list) => list.filter((t) => t.id !== deleting.id));
+    this.sync(this.api.deleteTodo(deleting.id));
+  }
+
+  private change(id: string, body: Parameters<Api["updateTodo"]>[1], local: Partial<Todo> = body as Partial<Todo>) {
+    this.patch(id, local);
+    this.sync(this.api.updateTodo(id, body));
+  }
+
+  private patch(id: string, changes: Partial<Todo>) {
+    this.todos.update((list) => list.map((t) => (t.id === id ? { ...t, ...changes } : t)));
+  }
+
+  private sync<T>(request: Observable<T>, onSuccess?: (result: T) => void) {
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: onSuccess, error: () => this.todosResource.reload() });
   }
 }

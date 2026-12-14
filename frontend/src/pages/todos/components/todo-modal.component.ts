@@ -1,10 +1,7 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal, type OnInit } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { ChangeDetectionStrategy, Component, input, output, signal, type OnInit } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { EMPTY, catchError, finalize } from "rxjs";
 import { Modal, ModalActions } from "../../../components/modal.component";
-import { Api } from "../../../lib/api.service";
-import type { Todo } from "../../../lib/types";
+import type { Todo, TodoInput } from "../../../lib/types";
 
 @Component({
   selector: "app-todo-modal",
@@ -14,7 +11,7 @@ import type { Todo } from "../../../lib/types";
     <app-modal [title]="todo() ? 'Edit Todo' : 'Add Todo'" [error]="error()" (close)="close.emit()">
       <div>
         <label class="form-label" for="todo-title">Title *</label>
-        <input id="todo-title" [(ngModel)]="title" (keydown.enter)="save()" class="form-input" placeholder="Todo title" />
+        <input id="todo-title" [(ngModel)]="title" (keydown.enter)="submit()" class="form-input" placeholder="Todo title" />
       </div>
       <div>
         <label class="form-label" for="todo-due">Due date</label>
@@ -24,25 +21,18 @@ import type { Todo } from "../../../lib/types";
         <label class="form-label" for="todo-notes">Notes</label>
         <textarea id="todo-notes" [(ngModel)]="notes" class="form-input" rows="3" placeholder="Notes"></textarea>
       </div>
-      <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-        <input type="checkbox" [(ngModel)]="important" /> Important
-      </label>
-      <app-modal-actions [saving]="saving()" (cancel)="close.emit()" (save)="save()" />
+      <app-modal-actions (cancel)="close.emit()" (save)="submit()" />
     </app-modal>
   `,
 })
 export class TodoModal implements OnInit {
   readonly todo = input<Todo | null>(null);
   readonly close = output();
-  readonly saved = output();
+  readonly save = output<TodoInput>();
 
-  private readonly api = inject(Api);
-  private readonly destroyRef = inject(DestroyRef);
   protected readonly title = signal("");
   protected readonly notes = signal("");
   protected readonly dueDate = signal("");
-  protected readonly important = signal(false);
-  protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
 
   ngOnInit() {
@@ -50,17 +40,11 @@ export class TodoModal implements OnInit {
     this.title.set(todo?.title ?? "");
     this.notes.set(todo?.notes ?? "");
     this.dueDate.set(todo?.dueDate ?? "");
-    this.important.set(todo?.important ?? false);
   }
 
-  protected save() {
+  protected submit() {
     const title = this.title().trim();
     if (!title) return this.error.set("Title is required.");
-    this.error.set(null);
-    this.saving.set(true);
-    const body = { title, notes: this.notes().trim() || null, dueDate: this.dueDate() || null, important: this.important() };
-    const todo = this.todo();
-    const request = todo ? this.api.updateTodo(todo.id, body) : this.api.createTodo(body);
-    request.pipe(catchError(() => EMPTY), finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe(() => this.saved.emit());
+    this.save.emit({ title, notes: this.notes().trim() || null, dueDate: this.dueDate() || null });
   }
 }

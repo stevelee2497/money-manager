@@ -46,7 +46,7 @@ export class Api {
   logHabit = (id: string, date: string) => this.http.post<Habit>(`/habits/${id}/logs`, { date });
   getTodos = () => this.http.get<Todo[]>("/todos");
   createTodo = (body: TodoInput) => this.http.post<Created>("/todos", body);
-  updateTodo = (id: string, body: Partial<TodoInput & { done: boolean }>) => this.http.patch<Created>(`/todos/${id}`, body);
+  updateTodo = (id: string, body: Partial<TodoInput & { important: boolean; done: boolean }>) => this.http.patch<Created>(`/todos/${id}`, body);
   deleteTodo = (id: string) => this.http.delete<Deleted>(`/todos/${id}`);
   getRandomQuote = () => this.http.get<Quote>("/quotes/random");
 
