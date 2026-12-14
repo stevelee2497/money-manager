@@ -10,7 +10,7 @@ import { CHECK_PATH, DELETE_PATH, STAR_PATH } from "../utils/paths";
   imports: [Glyph],
   host: { class: "contents" },
   template: `
-    <div class="card flex items-center gap-3 py-3 mb-2 transition-opacity todo-enter" [class.todo-flash]="flash()" (animationend)="flash.set(false)" [class.opacity-70]="todo().done || todo().pending" [class.cursor-pointer]="!todo().pending" [attr.tabindex]="todo().pending ? null : 0" (click)="todo().pending || edit.emit()" (keydown.enter)="activate($event)" (keydown.space)="activate($event)">
+    <div class="card flex items-center gap-2 sm:gap-3 px-3 sm:px-6 py-2 sm:py-3 mb-1.5 sm:mb-2 transition-opacity todo-enter" [class.todo-flash]="flash()" (animationend)="flash.set(false)" [class.opacity-70]="todo().done || todo().pending" [class.cursor-pointer]="!todo().pending" [attr.tabindex]="todo().pending ? null : 0" (click)="todo().pending || edit.emit()" (keydown.enter)="activate($event)" (keydown.space)="activate($event)">
       @if (todo().done) {
         <button type="button" class="todo-check shrink-0 w-5 h-5 rounded-full border-2 border-green-500 bg-green-500 hover:bg-green-400 transition-colors flex items-center justify-center" title="Mark incomplete" aria-label="Mark incomplete" [disabled]="todo().pending" (click)="$event.stopPropagation(); toggle.emit()">
           <app-glyph [d]="checkPath" size="w-3 h-3 text-white" />
@@ -30,10 +30,10 @@ import { CHECK_PATH, DELETE_PATH, STAR_PATH } from "../utils/paths";
         }
       </div>
       <div class="flex items-center gap-1 justify-end">
-        <button type="button" class="w-8 h-8 flex items-center justify-center shrink-0 transition-colors" [class]="todo().important ? 'text-yellow-400' : 'text-gray-300 hover:text-yellow-400 dark:text-gray-600'" [title]="todo().important ? 'Remove important' : 'Mark important'" [attr.aria-label]="todo().important ? 'Remove important' : 'Mark important'" [attr.aria-pressed]="todo().important" [disabled]="todo().pending" (click)="$event.stopPropagation(); star.emit()">
+        <button type="button" class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center shrink-0 transition-colors" [class]="todo().important ? 'text-yellow-400' : 'text-gray-300 hover:text-yellow-400 dark:text-gray-600'" [title]="todo().important ? 'Remove important' : 'Mark important'" [attr.aria-label]="todo().important ? 'Remove important' : 'Mark important'" [attr.aria-pressed]="todo().important" [disabled]="todo().pending" (click)="$event.stopPropagation(); star.emit()">
           <app-glyph [d]="starPath" [size]="todo().important ? 'w-5 h-5 fill-current' : 'w-5 h-5'" />
         </button>
-        <button type="button" class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-red-600 shrink-0 transition-colors" title="Delete" aria-label="Delete todo" [disabled]="todo().pending" (click)="$event.stopPropagation(); remove.emit()"><app-glyph [d]="deletePath" size="w-4 h-4" /></button>
+        <button type="button" class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-gray-400 hover:text-red-600 shrink-0 transition-colors" title="Delete" aria-label="Delete todo" [disabled]="todo().pending" (click)="$event.stopPropagation(); remove.emit()"><app-glyph [d]="deletePath" size="w-4 h-4" /></button>
       </div>
     </div>
   `,
