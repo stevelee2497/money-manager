@@ -16,16 +16,18 @@ test.describe("auth shell", () => {
   test("E2E-AUTH-002: a seeded user sees the app shell without an Auth0 redirect", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("link", { name: "Wallets" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Categories" })).toBeVisible();
     await expect(page.getByText("E2E User")).toBeVisible();
     expect(new URL(page.url()).origin).toBe("http://localhost:5173");
   });
 
-  test("E2E-AUTH-003: the top bar switches between Wallets and Categories", async ({ page }) => {
+  test("E2E-AUTH-003: Categories opens from the user menu and Wallets from the top bar", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByText("Total Balance")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Categories" })).toHaveCount(0);
+    await page.getByRole("button", { name: "E2E User" }).click();
     await page.getByRole("link", { name: "Categories" }).click();
     await expect(page.getByRole("heading", { name: "Categories" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Categories" })).toHaveCount(0);
     await page.getByRole("link", { name: "Wallets" }).click();
     await expect(page.getByText("Total Balance")).toBeVisible();
   });

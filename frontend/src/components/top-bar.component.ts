@@ -29,7 +29,6 @@ const ACTIVE = "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-ind
     <div class="flex items-center h-12 md:h-16 px-4 md:px-6 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shrink-0 gap-3">
       <nav class="flex-1 flex items-center gap-1 md:gap-2 min-w-0 overflow-x-auto">
         <a routerLink="/" title="Wallets" [class]="link" [routerLinkActive]="active" [routerLinkActiveOptions]="{ exact: true }"><app-glyph [d]="icons.home" size="w-5 h-5 shrink-0" /></a>
-        <a routerLink="/categories" title="Categories" [class]="link" [routerLinkActive]="active"><app-glyph [d]="icons.tag" size="w-5 h-5 shrink-0" /></a>
         <a routerLink="/habits" title="Habits" [class]="link" [routerLinkActive]="active"><app-glyph [d]="icons.habits" size="w-5 h-5 shrink-0" /></a>
         <a routerLink="/todos" title="Todo" [class]="link" [routerLinkActive]="active"><app-glyph [d]="icons.todos" size="w-5 h-5 shrink-0" /></a>
       </nav>
@@ -51,6 +50,11 @@ const ACTIVE = "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-ind
             <div class="fixed inset-0 z-40" (click)="profileOpen.set(false)"></div>
             <div class="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-gray-800 rounded-md shadow-lg border border-gray-200 dark:border-gray-700 z-50">
               <div class="py-1">
+                <a routerLink="/categories" (click)="profileOpen.set(false)" [routerLinkActive]="active" class="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                  <app-glyph [d]="icons.tag" size="w-4 h-4 shrink-0" />
+                  Categories
+                </a>
+                <div class="my-1 border-t border-gray-200 dark:border-gray-700"></div>
                 <button (click)="logout()" class="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors">
                   <app-glyph [d]="icons.logout" size="w-4 h-4 shrink-0" />
                   Sign Out
