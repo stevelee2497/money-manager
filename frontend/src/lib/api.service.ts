@@ -1,6 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import type { Category, CategoryInput, Created, Deleted, Habit, HabitInput, IconInput, IconItem, Paged, Quote, TemplateTransaction, TemplateTransactionInput, Transaction, TransactionInput, TransactionQuery, TransactionSummary, TransferInput, WalletInput, WalletsResponse } from "./types";
+import type { Category, CategoryInput, Created, Deleted, Habit, HabitInput, IconInput, IconItem, Paged, Quote, TemplateTransaction, TemplateTransactionInput, Todo, TodoInput, Transaction, TransactionInput, TransactionQuery, TransactionSummary, TransferInput, WalletInput, WalletsResponse } from "./types";
 
 const query = (params: Record<string, string | number | string[] | undefined>) => {
   const search = new URLSearchParams();
@@ -44,6 +44,10 @@ export class Api {
   updateHabit = (id: string, body: Partial<HabitInput>) => this.http.patch<Created>(`/habits/${id}`, body);
   deleteHabit = (id: string) => this.http.delete<Deleted>(`/habits/${id}`);
   logHabit = (id: string, date: string) => this.http.post<Habit>(`/habits/${id}/logs`, { date });
+  getTodos = () => this.http.get<Todo[]>("/todos");
+  createTodo = (body: TodoInput) => this.http.post<Created>("/todos", body);
+  updateTodo = (id: string, body: Partial<TodoInput & { done: boolean }>) => this.http.patch<Created>(`/todos/${id}`, body);
+  deleteTodo = (id: string) => this.http.delete<Deleted>(`/todos/${id}`);
   getRandomQuote = () => this.http.get<Quote>("/quotes/random");
 
   getIcons = (group?: string) => this.http.get<IconItem[]>(`/icons${query({ group })}`);

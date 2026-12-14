@@ -6,6 +6,7 @@ import { ApiError, notFound } from "./lib/errors";
 import type { AppEnv } from "./lib/types";
 import { categories } from "./features/categories";
 import { habits } from "./features/habits";
+import { todos } from "./features/todos";
 import { icons, serveHandler } from "./features/icons";
 import { quotes } from "./features/quotes";
 import { templateTransactions } from "./features/template-transactions";
@@ -30,6 +31,7 @@ api.route("/transfers", transfers);
 api.route("/categories", categories);
 api.route("/icons", icons);
 api.route("/habits", habits);
+api.route("/todos", todos);
 api.route("/quotes", quotes);
 app.route("/api", api);
 
