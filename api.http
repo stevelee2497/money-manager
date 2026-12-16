@@ -1,0 +1,213 @@
+
+### Login (Password grant: must be enabled on the Auth0 application)
+# @name login
+POST https://{{auth0Domain}}/oauth/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&username={{username}}&password={{password}}&client_id={{clientId}}&audience={{audience}}&scope=openid
+
+@token = {{login.response.body.access_token}}
+
+### Wallets
+# @name wallets
+GET {{baseUrl}}/wallets
+Authorization: Bearer {{token}}
+
+@walletId = {{wallets.response.body.$.wallets[0].id}}
+
+###
+GET {{baseUrl}}/wallets/{{walletId}}
+Authorization: Bearer {{token}}
+
+###
+POST {{baseUrl}}/wallets
+Authorization: Bearer {{token}}
+
+{ "name": "Cash", "initialBalance": 1000, "currency": "VND", "icon": "💵" }
+
+###
+PATCH {{baseUrl}}/wallets/{{walletId}}
+Authorization: Bearer {{token}}
+
+{ "name": "Savings", "icon": "🏦" }
+
+###
+PUT {{baseUrl}}/wallets/{{walletId}}/config
+Authorization: Bearer {{token}}
+
+{ "currency": "USD" }
+
+###
+DELETE {{baseUrl}}/wallets/{{walletId}}
+Authorization: Bearer {{token}}
+
+### Transactions
+# @name transactions
+GET {{baseUrl}}/transactions?page=1&limit=10&order=Desc&orderBy=Date&type=Expense&dateFrom=2026-01-01&dateTo=2026-12-31&walletIds={{walletId}}&categoryIds={{categoryId}}&exclude=Transfer
+Authorization: Bearer {{token}}
+
+@transactionId = {{transactions.response.body.$.items[0].id}}
+
+###
+GET {{baseUrl}}/transactions/summary?dateFrom=2026-01-01&dateTo=2026-12-31&walletIds={{walletId}}
+Authorization: Bearer {{token}}
+
+###
+GET {{baseUrl}}/transactions/{{transactionId}}
+Authorization: Bearer {{token}}
+
+###
+POST {{baseUrl}}/transactions
+Authorization: Bearer {{token}}
+
+{ "walletId": "{{walletId}}", "categoryId": "{{categoryId}}", "amount": 50000, "type": "Expense", "date": "2026-12-16", "note": "Lunch" }
+
+###
+PATCH {{baseUrl}}/transactions/{{transactionId}}
+Authorization: Bearer {{token}}
+
+{ "amount": 60000, "note": "Dinner" }
+
+###
+DELETE {{baseUrl}}/transactions/{{transactionId}}
+Authorization: Bearer {{token}}
+
+### Template transactions
+# @name templates
+GET {{baseUrl}}/template-transactions
+Authorization: Bearer {{token}}
+
+@templateId = {{templates.response.body.$[0].id}}
+
+###
+POST {{baseUrl}}/template-transactions
+Authorization: Bearer {{token}}
+
+{ "walletId": "{{walletId}}", "categoryId": "{{categoryId}}", "amount": 50000, "type": "Expense", "note": "Coffee" }
+
+###
+DELETE {{baseUrl}}/template-transactions/{{templateId}}
+Authorization: Bearer {{token}}
+
+### Transfers
+# @name transfers
+GET {{baseUrl}}/transfers?page=1&limit=10&order=Desc&orderBy=Date&walletId={{walletId}}&dateFrom=2026-01-01&dateTo=2026-12-31
+Authorization: Bearer {{token}}
+
+@transferId = {{transfers.response.body.$.items[0].id}}
+
+###
+POST {{baseUrl}}/transfers
+Authorization: Bearer {{token}}
+
+{ "fromWalletId": "{{walletId}}", "toWalletId": "{{walletId}}", "amount": 100000, "date": "2026-12-16", "note": "Top up" }
+
+###
+PATCH {{baseUrl}}/transfers/{{transferId}}
+Authorization: Bearer {{token}}
+
+{ "fromWalletId": "{{walletId}}", "toWalletId": "{{walletId}}", "amount": 120000, "date": "2026-12-16", "note": "Top up" }
+
+###
+DELETE {{baseUrl}}/transfers/{{transferId}}
+Authorization: Bearer {{token}}
+
+### Categories
+# @name categories
+GET {{baseUrl}}/categories?type=Expense
+Authorization: Bearer {{token}}
+
+@categoryId = {{categories.response.body.$[0].id}}
+
+###
+POST {{baseUrl}}/categories
+Authorization: Bearer {{token}}
+
+{ "name": "Food", "type": "Expense", "icon": "🍜" }
+
+###
+PATCH {{baseUrl}}/categories/{{categoryId}}
+Authorization: Bearer {{token}}
+
+{ "name": "Groceries", "icon": "🛒" }
+
+###
+DELETE {{baseUrl}}/categories/{{categoryId}}
+Authorization: Bearer {{token}}
+
+### Icons
+# @name icons
+GET {{baseUrl}}/icons?group=Wallet
+Authorization: Bearer {{token}}
+
+@iconId = {{icons.response.body.$[0].id}}
+
+###
+POST {{baseUrl}}/icons
+Authorization: Bearer {{token}}
+
+{ "value": "🏦", "name": "Bank", "group": "Wallet", "sortOrder": 0 }
+
+###
+POST {{baseUrl}}/icons/upload
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="icon.png"
+Content-Type: image/png
+
+< ./icon.png
+--boundary--
+
+###
+PATCH {{baseUrl}}/icons/{{iconId}}
+Authorization: Bearer {{token}}
+
+{ "name": "Bank", "group": "General", "sortOrder": 1 }
+
+###
+DELETE {{baseUrl}}/icons/{{iconId}}
+Authorization: Bearer {{token}}
+
+### Icon file (public, no auth)
+GET {{baseUrl}}/icons/files/abc.png
+
+### Habits
+# @name habits
+GET {{baseUrl}}/habits?date=2026-12-16
+Authorization: Bearer {{token}}
+
+@habitId = {{habits.response.body.$[0].id}}
+
+###
+POST {{baseUrl}}/habits
+Authorization: Bearer {{token}}
+
+{ "name": "Read", "icon": "📚" }
+
+###
+PATCH {{baseUrl}}/habits/{{habitId}}
+Authorization: Bearer {{token}}
+
+{ "name": "Read 20 pages", "icon": "📖" }
+
+###
+DELETE {{baseUrl}}/habits/{{habitId}}
+Authorization: Bearer {{token}}
+
+###
+POST {{baseUrl}}/habits/{{habitId}}/logs
+Authorization: Bearer {{token}}
+
+{ "date": "2026-12-16" }
+
+### Quotes
+GET {{baseUrl}}/quotes/random
+Authorization: Bearer {{token}}
+
+###
+POST {{baseUrl}}/quotes/import
+Authorization: Bearer {{token}}
+
+{ "quotes": [{ "text": "Simple is better.", "author": "Anon" }] }
