@@ -16,12 +16,19 @@
       @if (done().length) {
         <div class="mt-2 mb-1 flex items-center gap-2">
           <div class="flex-1 h-px bg-gray-200 dark:bg-gray-700"></div>
-          <span class="text-xs text-gray-400 font-medium">Completed ({{ done().length }})</span>
+          <button type="button" class="text-xs text-gray-400 font-medium flex items-center gap-1 hover:text-gray-600 dark:hover:text-gray-300" [attr.aria-expanded]="showDone()" (click)="showDone.set(!showDone())">
+            Completed ({{ done().length }})
+            <svg class="w-3 h-3 transition-transform duration-300" [class.-rotate-90]="!showDone()" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
+          </button>
           <div class="flex-1 h-px bg-gray-200 dark:bg-gray-700"></div>
         </div>
-        @for (todo of done(); track todo.id) {
-          <app-todo-row [todo]="todo" (toggle)="toggle(todo)" (star)="star(todo)"           (edit)="form.set({ todo })" />
-        }
+        <div class="grid transition-[grid-template-rows,opacity] duration-300 ease-in-out" [class.grid-rows-[1fr]]="showDone()" [class.grid-rows-[0fr]]="!showDone()" [class.opacity-0]="!showDone()" [attr.inert]="showDone() ? null : ''">
+          <div class="overflow-hidden">
+            @for (todo of done(); track todo.id) {
+              <app-todo-row [todo]="todo" (toggle)="toggle(todo)" (star)="star(todo)" (edit)="form.set({ todo })" />
+            }
+          </div>
+        </div>
       }
     </div>
   }

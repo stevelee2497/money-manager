@@ -26,6 +26,7 @@ export class TodosComponent {
   protected readonly addPath = ADD_PATH;
   protected readonly today = todayIso();
   protected readonly form = signal<{ todo: Todo | null } | null>(null);
+  protected readonly showDone = signal(true);
   protected readonly deleting = signal<Todo | null>(null);
   protected readonly deleteMessage = computed(() => `Delete '${this.deleting()?.title}'?`);
 
