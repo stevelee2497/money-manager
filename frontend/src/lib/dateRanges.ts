@@ -27,11 +27,3 @@ export const resolveDateRange = (value: string, today = new Date()): Range => {
     default: return { from: null, to: null };
   }
 };
-
-/** Several selected ranges collapse into the single span that covers them all; an unbounded end stays unbounded. */
-export const mergeDateRanges = (selected: string[], custom: Custom, today = new Date()): Range => {
-  const ranges = selected.map((value) => (value === DATE_RANGE.custom ? custom : resolveDateRange(value, today)));
-  if (ranges.length === 0) return { from: null, to: null };
-  const bound = (values: (string | null)[], pick: (a: string, b: string) => string) => (values.some((v) => v === null) ? null : values.reduce((a, b) => pick(a!, b!)));
-  return { from: bound(ranges.map((r) => r.from), (a, b) => (a < b ? a : b)), to: bound(ranges.map((r) => r.to), (a, b) => (a > b ? a : b)) };
-};

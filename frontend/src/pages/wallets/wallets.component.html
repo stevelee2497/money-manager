@@ -55,7 +55,7 @@
           <button [class]="typeFilterClass(typeFilters().includes(types.income))" (click)="toggleType(types.income)">In</button>
           <button [class]="typeFilterClass(typeFilters().includes(types.expense))" (click)="toggleType(types.expense)">Out</button>
           <app-multi-select-input [values]="categoryIds()" (valuesChange)="changeCategories($event)" [options]="categoryOptions()" placeholder="Categories" />
-          <app-multi-select-input [values]="dateFilters()" (valuesChange)="changeDateFilters($event)" [options]="dateRangeOptions" placeholder="All time" />
+          <app-select-input [value]="dateFilter()" (valueChange)="changeDateFilter($event)" [options]="dateRangeOptions" />
         </div>
       </div>
 

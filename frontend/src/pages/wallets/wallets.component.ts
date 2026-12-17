@@ -4,10 +4,11 @@ import { ConfirmDialog } from "../../components/confirm-dialog.component";
 import { Glyph } from "../../components/glyph.component";
 import { Icon } from "../../components/icon.component";
 import { MultiSelectInput } from "../../components/multi-select-input.component";
+import { SelectInput } from "../../components/select-input.component";
 import { Pagination } from "../../components/pagination.component";
 import { Spinner } from "../../components/spinner.component";
 import { Api } from "../../lib/api.service";
-import { DATE_RANGE, DATE_RANGE_OPTIONS, mergeDateRanges, resolveDateRange, type Custom } from "../../lib/dateRanges";
+import { DATE_RANGE, DATE_RANGE_OPTIONS, resolveDateRange, type Custom } from "../../lib/dateRanges";
 import { formatAmount, formatDisplayDate, signedAmount } from "../../lib/format";
 import { apiError } from "../../lib/http";
 import { valueOf } from "../../lib/resource";
@@ -22,7 +23,7 @@ import { PAGE_SIZE, TRANSACTION_TYPE } from "./utils/constants";
 type TransactionsResult = Paged<Transaction> | undefined;
 type SummaryResult = TransactionSummary | undefined;
 
-const DEFAULT_RANGE: string[] = [DATE_RANGE.thisYear];
+const DEFAULT_RANGE: string = DATE_RANGE.thisYear;
 const NO_CUSTOM: Custom = { from: null, to: null };
 const ICON_PATHS = {
   edit: "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z",
@@ -37,7 +38,7 @@ const toggled = <T>(list: T[], item: T) => (list.includes(item) ? list.filter((x
 
 @Component({
   selector: "app-wallets-page",
-  imports: [ConfirmDialog, Glyph, Icon, MultiSelectInput, Pagination, Spinner, CustomRangeModal, PieChart, TransactionModal, TransferModal, WalletModal],
+  imports: [ConfirmDialog, Glyph, Icon, MultiSelectInput, Pagination, SelectInput, Spinner, CustomRangeModal, PieChart, TransactionModal, TransferModal, WalletModal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "contents" },
   templateUrl: "./wallets.component.html",
@@ -58,8 +59,8 @@ export class WalletsComponent {
   protected readonly page = signal(1);
   protected readonly typeFilters = signal<TransactionType[]>([]);
   protected readonly categoryIds = signal<string[]>([]);
-  protected readonly dateFilters = signal<string[]>(DEFAULT_RANGE);
-  private readonly appliedRanges = signal<string[]>(DEFAULT_RANGE);
+  protected readonly dateFilter = signal(DEFAULT_RANGE);
+  private readonly appliedRange = signal(DEFAULT_RANGE);
   private readonly custom = signal<Custom>(NO_CUSTOM);
   private readonly actionError = signal<string | null>(null);
 
@@ -87,7 +88,7 @@ export class WalletsComponent {
   private readonly lastTransactions = linkedSignal<TransactionsResult, TransactionsResult>({   source: () => valueOf(this.transactionsResource), computation: (result, previous) => result ?? previous?.value });
     private readonly lastSummary = linkedSignal<SummaryResult, SummaryResult>({ source: () => valueOf(this.summaryResource), computation: (result, previous) => result ?? previous?.value });
 
-  protected readonly dateRange = computed(() => mergeDateRanges(this.appliedRanges(), this.custom()));
+  protected readonly dateRange = computed(() => this.appliedRange() === DATE_RANGE.custom ? this.custom() : resolveDateRange(this.appliedRange()));
   private readonly walletIds = computed(() => (this.selected().length > 0 ? this.selected() : undefined));
   protected readonly selectedWallet = computed(() => (this.selected().length === 1 ? this.wallets().find((w) => w.id === this.selected()[0]) : undefined));
   protected readonly categoryOptions = computed(() => this.categories().map((c) => ({ value: c.id, label: c.name, icon: c.icon })));
@@ -152,8 +153,8 @@ export class WalletsComponent {
   protected resetFilters() {
     this.typeFilters.set([]);
     this.categoryIds.set([]);
-    this.dateFilters.set(DEFAULT_RANGE);
-    this.appliedRanges.set(DEFAULT_RANGE);
+    this.dateFilter.set(DEFAULT_RANGE);
+    this.appliedRange.set(DEFAULT_RANGE);
     this.custom.set(NO_CUSTOM);
     this.page.set(1);
   }
@@ -178,21 +179,21 @@ export class WalletsComponent {
     this.page.set(1);
   }
 
-  protected changeDateFilters(values: string[]) {
-    this.dateFilters.set(values);
-    if (values.includes(DATE_RANGE.custom) && !this.appliedRanges().includes(DATE_RANGE.custom)) return this.showCustomRange.set(true);
-    this.appliedRanges.set(values);
+  protected changeDateFilter(value: string) {
+    this.dateFilter.set(value);
+    if (value === DATE_RANGE.custom && this.appliedRange() !== DATE_RANGE.custom) return this.showCustomRange.set(true);
+    this.appliedRange.set(value);
     this.page.set(1);
   }
 
   protected closeCustomRange() {
     this.showCustomRange.set(false);
-    this.dateFilters.set(this.appliedRanges());
+    this.dateFilter.set(this.appliedRange());
   }
 
   protected applyCustomRange(value: Custom) {
     this.custom.set(value);
-    this.appliedRanges.set(this.dateFilters());
+    this.appliedRange.set(this.dateFilter());
     this.showCustomRange.set(false);
     this.page.set(1);
   }
