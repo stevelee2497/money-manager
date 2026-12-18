@@ -32,6 +32,9 @@ export class TodosComponent {
   protected readonly deleting = signal<Todo | null>(null);
   protected readonly deleteMessage = computed(() => `Delete '${this.deleting()?.title}'?`);
 
+  private readonly quoteResource = rxResource({ stream: () => this.api.getRandomQuote() });
+  protected readonly quote = computed(() => valueOf(this.quoteResource));
+
   private readonly todosResource = rxResource({ stream: () => this.api.getTodos() });
   protected readonly loading = computed(() => this.todosResource.isLoading() && !this.todosResource.hasValue());
   // Local copy that actions change at once; a reload (after a failed request) replaces it with the server's list.

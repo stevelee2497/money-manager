@@ -1,8 +1,12 @@
-<div class="max-w-2xl mx-auto w-full flex flex-col gap-2 px-1">
-  <button type="button" class="btn-primary flex items-center justify-center gap-1" (click)="form.set({ todo: null })">
-    <app-glyph [d]="addPath" size="w-3.5 h-3.5" />
-    Add Todo
-  </button>
+<div class="max-w-2xl mx-auto w-full flex flex-col gap-2 px-1 pb-24">
+  @if (quote()?.text; as text) {
+    <figure class="px-4 py-2 text-center" data-testid="todo-quote">
+      <blockquote class="text-base sm:text-lg font-medium italic leading-snug text-gray-800 dark:text-gray-100">"{{ text }}"</blockquote>
+      @if (quote()?.author; as author) {
+        <figcaption class="mt-1 text-sm text-gray-500 dark:text-gray-400">— {{ author }}</figcaption>
+      }
+    </figure>
+  }
 
   @if (loading()) {
     <app-spinner />
@@ -33,6 +37,10 @@
     </div>
   }
 </div>
+
+<button type="button" aria-label="Add todo" class="btn-primary fixed bottom-6 right-6 z-30 flex size-14 items-center justify-center rounded-full p-0 shadow-lg" (click)="form.set({ todo: null })">
+  <app-glyph [d]="addPath" size="w-6 h-6" />
+</button>
 
 @if (form(); as current) {
   <app-todo-modal [todo]="current.todo" (close)="form.set(null)" (save)="save($event)" (remove)="deleteFromModal($event)" />
