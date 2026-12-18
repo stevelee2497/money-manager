@@ -16,7 +16,7 @@
       @if (done().length) {
         <div class="mt-2 mb-1 flex items-center gap-2">
           <div class="flex-1 h-px bg-gray-200 dark:bg-gray-700"></div>
-          <button type="button" class="text-xs text-gray-400 font-medium flex items-center gap-1 hover:text-gray-600 dark:hover:text-gray-300" [attr.aria-expanded]="showDone()" (click)="showDone.set(!showDone())">
+          <button type="button" class="text-xs text-gray-400 font-medium flex items-center gap-1 hover:text-gray-600 dark:hover:text-gray-300" [attr.aria-expanded]="showDone()" (click)="toggleDone()">
             Completed ({{ done().length }})
             <svg class="w-3 h-3 transition-transform duration-300" [class.-rotate-90]="!showDone()" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
           </button>

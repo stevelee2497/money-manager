@@ -13,6 +13,8 @@ import { TodoRow } from "./components/todo-row.component";
 import { ADD_PATH } from "./utils/paths";
 import { isOverdue, sortOpen } from "./utils/sort";
 
+const SHOW_DONE_KEY = "todos.showDone";
+
 @Component({
   selector: "app-todos-page",
   imports: [ConfirmDialog, Glyph, Spinner, TodoModal, TodoRow],
@@ -26,7 +28,7 @@ export class TodosComponent {
   protected readonly addPath = ADD_PATH;
   protected readonly today = todayIso();
   protected readonly form = signal<{ todo: Todo | null } | null>(null);
-  protected readonly showDone = signal(true);
+  protected readonly showDone = signal(localStorage.getItem(SHOW_DONE_KEY) !== "false");
   protected readonly deleting = signal<Todo | null>(null);
   protected readonly deleteMessage = computed(() => `Delete '${this.deleting()?.title}'?`);
 
@@ -37,6 +39,12 @@ export class TodosComponent {
   protected readonly open = computed(() => sortOpen(this.todos()));
   protected readonly done = computed(() => this.todos().filter((t) => t.done));
   protected readonly overdue = (todo: Todo) => isOverdue(todo, this.today);
+
+  protected toggleDone() {
+    const next = !this.showDone();
+    localStorage.setItem(SHOW_DONE_KEY, String(next));
+    this.showDone.set(next);
+  }
 
   protected toggle(todo: Todo) {
     this.change(todo.id, { done: !todo.done });
