@@ -17,7 +17,7 @@ const LIST_HABITS = `
       substr(h.created_at, 1, 10))) AS INTEGER)) AS missed_days
   FROM habits h
   WHERE h.user_id = @userId
-  ORDER BY h.created_at, h.id`;
+  ORDER BY h.sort_order, h.created_at, h.id`;
 
 export const listHandler = async (c: AppContext) => {
   const { date } = parseQuery(c, listSchema);

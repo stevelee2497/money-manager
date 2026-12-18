@@ -42,6 +42,7 @@ export class Api {
   getHabits = (date: string) => this.http.get<Habit[]>(`/habits${query({ date })}`);
   createHabit = (body: HabitInput) => this.http.post<Created>("/habits", body);
   updateHabit = (id: string, body: Partial<HabitInput>) => this.http.patch<Created>(`/habits/${id}`, body);
+  reorderHabits = (ids: string[]) => this.http.put<Deleted>("/habits/order", { ids });
   deleteHabit = (id: string) => this.http.delete<Deleted>(`/habits/${id}`);
   logHabit = (id: string, date: string) => this.http.post<Habit>(`/habits/${id}/logs`, { date });
   getTodos = () => this.http.get<Todo[]>("/todos");

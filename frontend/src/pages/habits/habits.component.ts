@@ -10,6 +10,8 @@ import { valueOf } from "../../lib/resource";
 import type { Habit } from "../../lib/types";
 import { HabitCard } from "./components/habit-card.component";
 import { HabitModal } from "./components/habit-modal.component";
+import { LONG_PRESS_MS, MOVE_TOLERANCE_PX } from "./utils/drag";
+import { move } from "./utils/move";
 import { ADD_PATH } from "./utils/paths";
 
 @Component({
@@ -33,6 +35,68 @@ export class HabitsComponent {
 
   private readonly quoteResource = rxResource({ stream: () => this.api.getRandomQuote() });
   protected readonly quote = computed(() => valueOf(this.quoteResource));
+
+  protected readonly dragId = signal<Habit["id"] | null>(null);
+
+  /** Long-press a card to lift it, then slide over another card to reorder; the order is saved on release. */
+  protected pressStart(event: PointerEvent, id: Habit["id"]) {
+    if (!event.isPrimary || event.button > 0) return;
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const timer = setTimeout(() => lift(), LONG_PRESS_MS);
+    const cleanup = () => {
+      clearTimeout(timer);
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerup", onUp);
+      document.removeEventListener("pointercancel", onUp);
+      document.removeEventListener("touchmove", blockScroll);
+    };
+    const blockScroll = (e: Event) => e.preventDefault();
+    const lift = () => {
+      this.dragId.set(id);
+      document.addEventListener("touchmove", blockScroll, { passive: false });
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!this.dragId()) {
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > MOVE_TOLERANCE_PX) cleanup();
+        return;
+      }
+      const target = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-habit-id]")?.dataset["habitId"];
+      if (target && target !== id) this.moveTo(id, target);
+    };
+    const onUp = () => {
+      const dragged = this.dragId();
+      cleanup();
+      if (!dragged) return;
+      this.dragId.set(null);
+      // The release also fires a click on the card, which must not log the habit.
+      const swallow = (e: Event) => e.stopPropagation();
+      document.addEventListener("click", swallow, { capture: true, once: true });
+      setTimeout(() => document.removeEventListener("click", swallow, true));
+      this.saveOrder();
+    };
+    document.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerup", onUp);
+    document.addEventListener("pointercancel", onUp);
+  }
+
+  private moveTo(id: Habit["id"], targetId: Habit["id"]) {
+    const list = this.habits();
+    this.habitsResource.set(move(list, list.findIndex((h) => h.id === id), list.findIndex((h) => h.id === targetId)));
+  }
+
+  private saveOrder() {
+    this.api
+      .reorderHabits(this.habits().map((h) => h.id))
+      .pipe(
+        catchError(() => {
+          this.habitsResource.reload();
+          return EMPTY;
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+  }
 
   protected log(habit: Habit) {
     this.bump(habit.id, 1);

@@ -52,6 +52,27 @@ test.describe("habits", () => {
     await expect(card(page, "Stretch")).toHaveCount(0);
   });
 
+  test("E2E-HABITS-007: long-press and drag reorders habits and survives reload", async ({ page, create }) => {
+    await create("/habits", { name: "Water", icon: "💧" });
+    await create("/habits", { name: "Run", icon: "🏃" });
+    await create("/habits", { name: "Read", icon: "📚" });
+    await page.goto("/habits");
+    const names = page.locator("app-habit-card");
+    await expect(names).toHaveCount(3);
+    const from = await card(page, "Water").boundingBox();
+    const to = await card(page, "Read").boundingBox();
+    await page.mouse.move(from!.x + from!.width / 2, from!.y + from!.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(500);
+    await page.mouse.move(to!.x + to!.width / 2, to!.y + to!.height / 2, { steps: 5 });
+    await page.mouse.up();
+    await expect(names.nth(2)).toContainText("Water");
+    await page.reload();
+    await expect(names.nth(0)).toContainText("Run");
+    await expect(names.nth(2)).toContainText("Water");
+    await expect(card(page, "Water").getByTestId("habit-count")).toHaveText("0");
+  });
+
   test("E2E-HABITS-006: the top bar links to the habits page", async ({ page }) => {
     await page.goto("/");
     await page.getByTitle("Habits").click();
