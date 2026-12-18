@@ -11,7 +11,7 @@
           }
         </figure>
       }
-      <div class="grid grid-cols-2 w-full gap-2 p-2 sm:flex sm:flex-wrap sm:justify-center sm:gap-3 sm:p-0 sm:w-auto sm:h-auto max-w-5xl">
+      <div class="grid grid-cols-2 w-full gap-2 p-2 sm:flex sm:flex-wrap sm:justify-center sm:gap-3 sm:p-0 sm:w-auto sm:h-auto max-w-5xl" (touchmove)="blockScroll($event)" (dragstart)="$event.preventDefault()">
         @for (habit of habits(); track habit.id) {
           <app-habit-card [habit]="habit" [attr.data-habit-id]="habit.id" class="select-none touch-manipulation transition-transform [-webkit-touch-callout:none]" [class.scale-105]="dragId() === habit.id" [class.opacity-70]="dragId() === habit.id" [class.z-10]="dragId() === habit.id" (pointerdown)="pressStart($event, habit.id)" (contextmenu)="$event.preventDefault()" (log)="log(habit)" (edit)="form.set({ habit })" />
         }

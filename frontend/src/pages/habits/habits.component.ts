@@ -43,18 +43,12 @@ export class HabitsComponent {
     if (!event.isPrimary || event.button > 0) return;
     const startX = event.clientX;
     const startY = event.clientY;
-    const timer = setTimeout(() => lift(), LONG_PRESS_MS);
+    const timer = setTimeout(() => this.dragId.set(id), LONG_PRESS_MS);
     const cleanup = () => {
       clearTimeout(timer);
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerup", onUp);
       document.removeEventListener("pointercancel", onUp);
-      document.removeEventListener("touchmove", blockScroll);
-    };
-    const blockScroll = (e: Event) => e.preventDefault();
-    const lift = () => {
-      this.dragId.set(id);
-      document.addEventListener("touchmove", blockScroll, { passive: false });
     };
     const onMove = (e: PointerEvent) => {
       if (!this.dragId()) {
@@ -78,6 +72,11 @@ export class HabitsComponent {
     document.addEventListener("pointermove", onMove);
     document.addEventListener("pointerup", onUp);
     document.addEventListener("pointercancel", onUp);
+  }
+
+  // Bound in the template so it is registered before the touch starts; browsers ignore handlers added mid-gesture.
+  protected blockScroll(event: TouchEvent) {
+    if (this.dragId()) event.preventDefault();
   }
 
   private moveTo(id: Habit["id"], targetId: Habit["id"]) {
