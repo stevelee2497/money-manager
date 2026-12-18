@@ -4,7 +4,7 @@
 The Todos page opens with a full-width "Add Todo" button that scrolls away with the list, and it has no motivational nudge like the Habits page (prd-019).
 
 ## Goals
-- Replace the top "Add Todo" button with a fixed circular button at the bottom right.
+- Replace the top "Add Todo" button with a fixed circular button at the bottom right (centred from `sm` up, 40px higher on mobile for the browser bar).
 - Show a random motivational quote at the top of the Todos page.
 
 ## Non-goals
@@ -13,12 +13,12 @@ The Todos page opens with a full-width "Add Todo" button that scrolls away with 
 - Refresh button or per-page quote pools.
 
 ## Users and stories
-- As a user, I want the add button always reachable at the bottom right, so that I can add a todo without scrolling.
+- As a user, I want the add button always reachable at the bottom right (centred from `sm` up, 40px higher on mobile for the browser bar), so that I can add a todo without scrolling.
 - As a user, I want a quote on top of the Todos page, so that I feel encouraged to get things done.
 
 ## Requirements
 ### Functional
-- A circular button, fixed at the bottom right of the viewport, with the "+" icon (`addPath` via `app-glyph`) and `aria-label="Add Todo"`. Click opens the todo modal as before (`form.set({ todo: null })`).
+- A circular button, fixed at the bottom right (centred from `sm` up, 40px higher on mobile for the browser bar) of the viewport, with the "+" icon (`addPath` via `app-glyph`) and `aria-label="Add Todo"`. Click opens the todo modal as before (`form.set({ todo: null })`).
 - The old full-width "Add Todo" button is removed.
 - The page fetches one quote per load with `Api.randomQuote()` through `rxResource`, read with `valueOf`, and shows it above the list: small italic `"text"` and `— author` when present, centred. Hidden when there is no quote.
 - The quote is always shown when one exists, including while todos load and when the list is empty.
@@ -39,7 +39,7 @@ The Todos page opens with a full-width "Add Todo" button that scrolls away with 
 - `pages/todos/todos.component.ts`: add the quote `rxResource`.
 
 ## Acceptance criteria
-- [ ] The add button is a circle fixed at the bottom right and stays in place when scrolling.
+- [ ] The add button is a circle fixed at the bottom right (centred from `sm` up, 40px higher on mobile for the browser bar) and stays in place when scrolling.
 - [ ] Clicking it opens the new-todo modal.
 - [ ] A quote shows above the list; with no quotes, nothing is rendered and no error toast appears.
 - [ ] The last todo row is not hidden behind the button.
