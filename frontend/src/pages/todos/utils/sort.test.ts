@@ -5,9 +5,14 @@ import { isOverdue, sortOpen } from "./sort";
 const todo = (title: string, extra: Partial<Todo> = {}): Todo => ({ id: title, title, important: false, done: false, createdAt: "2026-01-01T00:00:00Z", ...extra });
 
 describe("sortOpen", () => {
-  it("puts important first, then earliest due date, then todos without a due date", () => {
-    const sorted = sortOpen([todo("none"), todo("late", { dueDate: "2026-02-01" }), todo("soon", { dueDate: "2026-01-10" }), todo("star", { important: true, dueDate: "2026-03-01" })]);
-    expect(sorted.map((t) => t.title)).toEqual(["star", "soon", "late", "none"]);
+  it("puts important first, then most recently created", () => {
+    const sorted = sortOpen([
+      todo("old", { createdAt: "2026-01-01T00:00:00Z" }),
+      todo("new", { createdAt: "2026-01-03T00:00:00Z" }),
+      todo("star", { important: true, createdAt: "2025-12-01T00:00:00Z" }),
+      todo("mid", { createdAt: "2026-01-02T00:00:00Z" }),
+    ]);
+    expect(sorted.map((t) => t.title)).toEqual(["star", "new", "mid", "old"]);
   });
 
   it("leaves out done todos", () => {

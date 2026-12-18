@@ -25,13 +25,13 @@ test.describe("todos", () => {
     await expect(modal(page)).toContainText("Title is required.");
   });
 
-  test("E2E-TODO-003: open todos list important first, then by due date", async ({ page, create }) => {
-    await create("/todos", { title: "No date" });
-    await create("/todos", { title: "Later", dueDate: "2099-03-01" });
-    await create("/todos", { title: "Sooner", dueDate: "2099-01-01" });
-    await create("/todos", { title: "Starred", dueDate: "2099-05-01", important: true });
+  test("E2E-TODO-003: open todos list important first, then most recently created", async ({ page, create }) => {
+    await create("/todos", { title: "First" });
+    await create("/todos", { title: "Starred", important: true });
+    await create("/todos", { title: "Second" });
+    await create("/todos", { title: "Third" });
     await page.goto("/todos");
-    await expect(page.locator("app-todo-row")).toHaveText([/Starred/, /Sooner/, /Later/, /No date/]);
+    await expect(page.locator("app-todo-row")).toHaveText([/Starred/, /Third/, /Second/, /First/]);
   });
 
   test("E2E-TODO-004: an overdue due date is red", async ({ page, create }) => {
@@ -81,14 +81,14 @@ test.describe("todos", () => {
   });
 
   test("E2E-TODO-009: tapping the star marks a todo important and moves it first, without opening the modal", async ({ page, create }) => {
-    await create("/todos", { title: "First", dueDate: "2099-01-01" });
-    await create("/todos", { title: "Second", dueDate: "2099-02-01" });
+    await create("/todos", { title: "First" });
+    await create("/todos", { title: "Second" });
     await page.goto("/todos");
-    await row(page, "Second").getByRole("button", { name: "Mark important" }).click();
+    await row(page, "First").getByRole("button", { name: "Mark important" }).click();
     await expect(modal(page)).toHaveCount(0);
-    await expect(page.locator("app-todo-row")).toHaveText([/Second/, /First/]);
-    await row(page, "Second").getByRole("button", { name: "Remove important" }).click();
     await expect(page.locator("app-todo-row")).toHaveText([/First/, /Second/]);
+    await row(page, "First").getByRole("button", { name: "Remove important" }).click();
+    await expect(page.locator("app-todo-row")).toHaveText([/Second/, /First/]);
   });
 
   test("E2E-TODO-010: a new todo shows before the server answers and is locked until saved", async ({ page }) => {
